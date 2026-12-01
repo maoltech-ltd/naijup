@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import dynamic from "next/dynamic"
+import ErrorBoundary from "@/src/components/Elements/ErrorBoundary"
 import { CardSkeleton } from "../loading/loadingSpinner"
 
 const MarketSnapshot = dynamic(() => import("../markets/MarketSnapshot"), {
@@ -41,13 +42,13 @@ const HomeMarketAnalysis = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="min-w-0">
-          <MarketSnapshot />
+          <ErrorBoundary><MarketSnapshot /></ErrorBoundary>
         </div>
         <div className="min-w-0">
-          <CurrencyFX />
+          <ErrorBoundary><CurrencyFX /></ErrorBoundary>
         </div>
         <div className="min-w-0 lg:col-span-2">
-          <HeadlinesArticle />
+          <ErrorBoundary><HeadlinesArticle /></ErrorBoundary>
         </div>
       </div>
     </section>
