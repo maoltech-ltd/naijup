@@ -95,6 +95,11 @@ export default function AuthorDashboardClient() {
                 Master author access enabled
               </p>
             )}
+            {canViewAdminReports && (
+              <div className="mb-6">
+                <HostingBadge />
+              </div>
+            )}
 
             {/* Stats Section */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -237,7 +242,6 @@ export default function AuthorDashboardClient() {
                   </div>
                 )}
 
-                <HostingBadge />
                 {user.token && <PremiumFeeEditor token={user.token} />}
                 {user.token && <PostCacheTools token={user.token} />}
 
