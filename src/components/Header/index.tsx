@@ -13,6 +13,7 @@ import { useSelector } from "react-redux"
 import { categories } from "@/src/utils/props"
 import { usePathname } from "next/navigation"
 import dynamic from "next/dynamic"
+import ErrorBoundary from "@/src/components/Elements/ErrorBoundary"
 import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react"
 import { canAccessAdminReports } from "@/src/utils/adminAccess"
 
@@ -96,7 +97,7 @@ const Header = () => {
       {/* min-height reserves the ticker's footprint in the server-rendered HTML
           so the ssr:false FxSlider mounting in later doesn't shift the hero below it */}
       <div className="min-h-[50px]">
-        <FxSlider />
+        <ErrorBoundary><FxSlider /></ErrorBoundary>
       </div>
 
       <button

@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic"
+import ErrorBoundary from "@/src/components/Elements/ErrorBoundary"
 import { Props } from "@/src/utils/props"
 import { sortBlogs } from "@/src/utils"
 import BlogLayoutOne from "../Blog/BlogLayoutOne"
@@ -41,7 +42,7 @@ const FeaturedPost: React.FC<Props> = (blogs) => {
             </div>
           )}
 
-          <MarketSwiper />
+          <ErrorBoundary><MarketSwiper /></ErrorBoundary>
         </div>
       </div>
     </section>

@@ -18,6 +18,9 @@ import { RootState } from "@/src/redux/store";
 import { motion } from "framer-motion";
 import { canAccessAdminReports } from "@/src/utils/adminAccess";
 import PremiumFeeEditor from "@/src/components/Premium/PremiumFeeEditor";
+import PostCacheTools from "@/src/components/Admin/PostCacheTools";
+import HostingBadge from "@/src/components/Admin/HostingBadge";
+import ClearPostCacheButton from "@/src/components/Admin/ClearPostCacheButton";
 import { BarChart3, Eye, FileText, PenLine, ShieldCheck, UserPlus, Users } from "lucide-react";
 
 const formatCurrency = (amount: number) =>
@@ -234,7 +237,9 @@ export default function AuthorDashboardClient() {
                   </div>
                 )}
 
+                <HostingBadge />
                 {user.token && <PremiumFeeEditor token={user.token} />}
+                {user.token && <PostCacheTools token={user.token} />}
 
                 <div className="mt-8 grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
                   <div className="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
@@ -330,6 +335,7 @@ export default function AuthorDashboardClient() {
                                 <span>{post.category}</span>
                                 <span>{post.total_views} total views</span>
                                 <span>{post.monthly_views} cycle views</span>
+                                <ClearPostCacheButton slug={post.slug} token={user.token} />
                               </div>
                             </div>
                           ))}
@@ -385,6 +391,7 @@ export default function AuthorDashboardClient() {
                     >
                       View Post →
                     </Link>
+                    <ClearPostCacheButton slug={post.slug} token={user.token} className="ml-4 mt-2" />
 
                     {hoveredId === post.id && (
                       <motion.div
