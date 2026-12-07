@@ -9,6 +9,12 @@ type BlogAuthor = {
   name?: string;
 };
 
+type AuthorProfile = {
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+};
+
 type BlogPost = {
   id?: string;
   title: string;
@@ -19,6 +25,7 @@ type BlogPost = {
   publication_date?: string;
   updatedAt?: string;
   updated_at?: string;
+  update_date?: string;
   slug: string;
   tags?: string[];
   is_premium?: boolean;
@@ -61,11 +68,11 @@ async function getRelatedPosts(slug: string) {
   }
 }
 
-async function getAuthorProfile(authorId?: string) {
+async function getAuthorProfile(authorId?: string): Promise<AuthorProfile | null> {
   if (!authorId) return null;
 
   try {
-    const res = await fetch(`${apiBaseUrl}v1/user/id/${authorId}`, {
+    const res = await fetch(`${apiBaseUrl}v1/user/id/${authorId}/`, {
       next: { revalidate: 300 },
     });
 
@@ -114,10 +121,38 @@ function absoluteUrl(path?: string) {
   return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-function authorName(author?: BlogAuthor | string) {
-  if (!author) return siteMetadata.author;
-  if (typeof author === "string") return author;
-  return author.name || siteMetadata.author;
+// The post API returns the author as a user id ("2"), so the display name
+// comes from the author's profile; never publish the raw id as a name.
+function authorName(author?: BlogAuthor | string, profile?: AuthorProfile | null) {
+  const fromProfile =
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || profile?.username;
+  if (fromProfile) return fromProfile;
+  if (author && typeof author === "object" && author.name) return author.name;
+  if (typeof author === "string" && author && !/^\d+$/.test(author)) return author;
+  return siteMetadata.author;
+}
+
+function authorUrl(profile?: AuthorProfile | null) {
+  return profile?.username ? `${baseUrl}/user/${profile.username}` : `${baseUrl}/about`;
+}
+
+function modifiedDate(blog: BlogPost) {
+  return blog.update_date || blog.updatedAt || blog.updated_at || blog.publication_date;
+}
+
+// Google picks the best fit for each surface (Top Stories, Discover, search)
+// from 16:9, 4:3 and 1:1 versions of the lead image.
+function articleImages(src?: string) {
+  const image = absoluteUrl(src);
+  const match = image.match(/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//);
+  if (!match) return [image];
+  const base = match[0].replace(/^http:/, "https:");
+  const rest = image.slice(match[0].length);
+  return [
+    `${base}c_fill,g_auto,ar_16:9,w_1200,f_auto,q_auto/${rest}`,
+    `${base}c_fill,g_auto,ar_4:3,w_1200,f_auto,q_auto/${rest}`,
+    `${base}c_fill,g_auto,ar_1:1,w_1200,f_auto,q_auto/${rest}`,
+  ];
 }
 
 function blogDescription(blog: BlogPost) {
@@ -128,7 +163,8 @@ function blogDescription(blog: BlogPost) {
 }
 
 function blogKeywords(blog: BlogPost) {
-  if (blog.tags?.length) return blog.tags;
+  const tags = (blog.tags || []).map((tag) => tag.replace(/^#/, "").trim()).filter(Boolean);
+  if (tags.length) return tags;
   return [blog.category, ...siteMetadata.keywords].filter(Boolean) as string[];
 }
 
@@ -155,15 +191,19 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 
   const blogUrl = `${baseUrl}/blog/${params.slug}`;
-  const image = absoluteUrl(blog.image_links);
+  // A real 1200x675 crop, so the width/height declared below are true.
+  const image = articleImages(blog.image_links)[0];
+  const isCropped = image !== absoluteUrl(blog.image_links);
   const description = blogDescription(blog);
-  const author = authorName(blog.author);
+  // Same request as the page body's, so Next serves it from the fetch cache.
+  const profile = await getAuthorProfile(blog.author as unknown as string);
+  const author = authorName(blog.author, profile);
 
   return {
     title: blog.title,
     description,
     keywords: blogKeywords(blog),
-    authors: [{ name: author }],
+    authors: [{ name: author, url: authorUrl(profile) }],
     alternates: {
       canonical: blogUrl,
     },
@@ -175,17 +215,16 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       images: [
         {
           url: image,
-          width: 1200,
-          height: 630,
+          ...(isCropped ? { width: 1200, height: 675 } : {}),
           alt: blog.title,
         },
       ],
       type: "article",
       publishedTime: blog.publication_date,
-      modifiedTime: blog.updatedAt || blog.updated_at || blog.publication_date,
-      authors: [author],
+      modifiedTime: modifiedDate(blog),
+      authors: [authorUrl(profile)],
       section: blog.category,
-      tags: blog.tags,
+      tags: blogKeywords(blog),
     },
     twitter: {
       card: "summary_large_image",
@@ -198,10 +237,17 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-function BlogStructuredData({ blog, slug }: { blog: BlogPost; slug: string }) {
+function BlogStructuredData({
+  blog,
+  slug,
+  profile,
+}: {
+  blog: BlogPost;
+  slug: string;
+  profile: AuthorProfile | null;
+}) {
   const url = `${baseUrl}/blog/${slug}`;
-  const image = absoluteUrl(blog.image_links);
-  const author = authorName(blog.author);
+  const author = authorName(blog.author, profile);
   const description = blogDescription(blog);
 
   const jsonLd = {
@@ -211,13 +257,15 @@ function BlogStructuredData({ blog, slug }: { blog: BlogPost; slug: string }) {
         "@type": "NewsArticle",
         "@id": `${url}#article`,
         headline: blog.title,
-        image: [image],
+        image: articleImages(blog.image_links),
         author: {
           "@type": "Person",
           name: author,
+          url: authorUrl(profile),
         },
         publisher: {
-          "@type": "Organization",
+          "@type": "NewsMediaOrganization",
+          "@id": `${baseUrl}/#organization`,
           name: siteMetadata.siteName,
           logo: {
             "@type": "ImageObject",
@@ -225,13 +273,13 @@ function BlogStructuredData({ blog, slug }: { blog: BlogPost; slug: string }) {
           },
         },
         datePublished: blog.publication_date,
-        dateModified: blog.updatedAt || blog.updated_at || blog.publication_date,
+        dateModified: modifiedDate(blog),
         mainEntityOfPage: {
           "@type": "WebPage",
           "@id": url,
         },
         articleSection: blog.category,
-        keywords: blog.tags?.join(", "),
+        keywords: blogKeywords(blog).join(", "),
         description,
         isAccessibleForFree: !blog.is_premium,
         ...(blog.is_premium
@@ -294,7 +342,7 @@ export default async function BlogSEOPage({ params }: { params: { slug: string }
 
   return (
     <>
-      <BlogStructuredData blog={blog} slug={params.slug} />
+      <BlogStructuredData blog={blog} slug={params.slug} profile={author} />
       <BlogPage blog={blog as any} relatedPosts={relatedPosts} author={author} />
     </>
   );

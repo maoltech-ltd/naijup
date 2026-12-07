@@ -24,7 +24,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/", "/image/"],
       },
     ],
-    sitemap: `${siteMetadata.siteUrl}/sitemap.xml`,
+    sitemap: [
+      `${siteMetadata.siteUrl}/sitemap.xml`,
+      `${siteMetadata.siteUrl}/news-sitemap.xml`,
+    ],
     host: siteMetadata.siteUrl,
   };
 }

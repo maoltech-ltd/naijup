@@ -53,8 +53,16 @@ function route(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const postsResponse = await fetchJson<{ results?: BlogPost[] }>("v1/blog/latest-posts/?page_size=100");
-  const posts = postsResponse?.results || [];
+  // Walk every page: a single page_size=100 request left most of the
+  // archive (317 posts and growing) out of the sitemap.
+  const posts: BlogPost[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const res = await fetchJson<{ results?: BlogPost[]; next?: string | null }>(
+      `v1/blog/latest-posts/?page_size=100&page=${page}`
+    );
+    posts.push(...(res?.results || []));
+    if (!res?.next) break;
+  }
 
   const calculatorSlugs = [
     "savings",

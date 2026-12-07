@@ -22,14 +22,14 @@ export const metadata: Metadata = {
         images: [
             {
                 url: `${siteMetadata.siteUrl}${siteMetadata.socialBanner}`,
-                width: 1200,
-                height: 630,
+                width: 307,
+                height: 307,
                 alt: "NaijUp Nigerian finance magazine",
             },
         ],
     },
     twitter: {
-        card: "summary_large_image",
+        card: "summary",
         title: "NaijUp Magazine | Nigerian Finance, Markets and Business",
         description:
             "Read Nigerian finance news, market analysis, Naira exchange rates, startup coverage, crypto updates, and economy insights.",

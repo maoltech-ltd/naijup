@@ -46,14 +46,14 @@ export default function HomeCoverSection({ blog }: Props) {
             {blog.is_premium && <PremiumBadge className="relative z-20" />}
           </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight text-dark text-balance dark:text-light sm:text-4xl xl:text-5xl">
+          <h2 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight text-dark text-balance dark:text-light sm:text-4xl xl:text-5xl">
             <Link
               href={`/blog/${blog.slug}`}
               className="transition-colors after:absolute after:inset-0 after:z-10 hover:text-accent dark:hover:text-accentDark"
             >
               {blog.title}
             </Link>
-          </h1>
+          </h2>
 
           {excerpt && (
             <p className="mt-4 text-base leading-7 text-dark/70 line-clamp-3 dark:text-light/70 md:text-lg">

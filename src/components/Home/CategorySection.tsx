@@ -41,7 +41,7 @@ const CategorySection: React.FC<Props> = ({ category, posts = [] }) => {
               {excerptFromContent(sorted[0].content, 180)}
             </p>
             {sorted[0].publication_date && (
-              <p className="mt-4 text-xs font-medium text-dark/50 dark:text-light/50">
+              <p className="mt-4 text-xs font-medium text-dark/70 dark:text-light/60">
                 {formatDate(sorted[0].publication_date)}
               </p>
             )}

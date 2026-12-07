@@ -30,11 +30,11 @@ const costTone = (direction?: NbsIndicator["direction"]) =>
   direction === "up"
     ? "text-red-600 dark:text-red-400"
     : direction === "down"
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-emerald-700 dark:text-emerald-400"
       : "text-gray";
 
 const changeTone = (value: number) =>
-  value > 0 ? "text-emerald-600 dark:text-emerald-400" : value < 0 ? "text-red-600 dark:text-red-400" : "text-gray";
+  value > 0 ? "text-emerald-700 dark:text-emerald-400" : value < 0 ? "text-red-600 dark:text-red-400" : "text-gray";
 
 type Row = { key: string; label: React.ReactNode; value: React.ReactNode; change?: React.ReactNode };
 type Slide = { key: string; tab: string; title: string; note?: string; rows: Row[] };

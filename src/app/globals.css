@@ -67,46 +67,29 @@
     animation-play-state: paused;
   }
 
-  /* Skeleton loading animation — a composited sweep (transform + opacity only)
-     instead of animating background-position, which forces paint every frame. */
+  /* Skeleton loading animation. An opacity pulse is fully composited; the old
+     sweep used translateX(+-100%), and percentage transforms depend on box size,
+     which is one reason Lighthouse listed them as non-composited animations. */
   .skeleton {
-    position: relative;
-    overflow: hidden;
     background: #e0e0e0;
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
   }
 
-  .skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.5),
-      transparent
-    );
-    animation: shimmer-sweep 1.5s ease-in-out infinite;
-    will-change: transform;
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.55;
+    }
   }
 
-  @keyframes shimmer-sweep {
-    100% {
-      transform: translateX(100%);
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton,
+    .animate-marquee {
+      animation: none;
     }
   }
 
   .dark .skeleton {
     background: #2a2a2a;
-  }
-
-  .dark .skeleton::after {
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.08),
-      transparent
-    );
   }
 
   /* Finance-specific utility classes */

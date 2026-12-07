@@ -52,7 +52,7 @@ export default function MarketHighlightTicker({
   }, [])
 
   const headlines = useMemo(
-    () => (data?.headlines || []).filter(Boolean).slice(0, 30),
+    () => (data?.headlines || []).filter(Boolean).slice(0, 15),
     [data?.headlines]
   )
 
@@ -113,7 +113,7 @@ export default function MarketHighlightTicker({
             const toneClass = tone === "down"
               ? "text-red-600 dark:text-red-400"
               : tone === "up"
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-emerald-700 dark:text-emerald-400"
                 : "text-slate-700 dark:text-light"
 
             return (

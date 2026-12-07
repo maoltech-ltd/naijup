@@ -85,6 +85,7 @@ const Header = () => {
           {isHome ? (
             <h1 className="text-2xl sm:text-4xl font-bold text-white dark:text-black text-center">
               NaijUp
+              <span className="sr-only"> – Nigerian finance, markets and business news</span>
             </h1>
           ) : (
             <div className="text-2xl sm:text-4xl font-bold text-white dark:text-black text-center">

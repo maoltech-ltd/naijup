@@ -20,7 +20,7 @@ const GoogleDiscoverCTA: React.FC<GoogleDiscoverCTAProps> = ({ variant = "card",
       <a
         {...linkProps}
         aria-label="Follow NaijUp on Google Discover and add it as a preferred source"
-        className={`group flex w-full items-center justify-center gap-2 bg-gradient-to-r from-[#4285F4] via-[#3b74e0] to-[#34A853] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:brightness-110 ${className}`}
+        className={`group flex w-full items-center justify-center gap-2 bg-gradient-to-r from-[#1a56c4] via-[#1a5fb4] to-[#137333] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:brightness-110 ${className}`}
       >
         <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white">
           <GoogleLogo className="h-4 w-4" />

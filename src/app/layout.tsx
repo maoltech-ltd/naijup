@@ -105,8 +105,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: socialBannerUrl,
-        width: 1200,
-        height: 630,
+        width: 307,
+        height: 307,
         alt: `${siteMetadata.title} - Nigerian Financial News`,
       },
     ],
@@ -114,7 +114,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: siteMetadata.title,
     images: [socialBannerUrl],
     description: siteMetadata.description,
@@ -152,7 +152,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Images are served straight from Cloudinary (see utils/imageLoader). */}
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://api.naijup.ng" />
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
         <link
           rel="alternate"
@@ -184,12 +183,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <ClientWrapper>{children}</ClientWrapper>
 
-        {/* Google Analytics - afterInteractive for tracking */}
+        {/* Google Ads tag: lazyOnload keeps ~150 KB of gtag.js off the critical
+            path (it was competing with the hero image for bandwidth). */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-933643807"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
