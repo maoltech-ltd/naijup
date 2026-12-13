@@ -28,7 +28,7 @@ export default function MostReadPosts({ posts = [] }: MostReadPostsProps) {
     <section className="w-full px-5 pt-14 sm:px-10 md:px-24 md:pt-20 sxl:px-32">
       <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
         <div>
-          <SectionHeader eyebrow="Last 90 days" title="Most Read" href="/categories/all" />
+          <SectionHeader eyebrow="Last 90 days" title="Most Read" href="/most-read" />
 
           <article className="group">
             <Link href={`/blog/${lead.slug}`} className="block" aria-label={lead.title}>

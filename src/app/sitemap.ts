@@ -77,6 +77,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     route(baseUrl, "daily", 1),
     route(`${baseUrl}/market`, "hourly", 0.9),
+    route(`${baseUrl}/recent`, "hourly", 0.8),
+    route(`${baseUrl}/most-read`, "daily", 0.7),
     route(`${baseUrl}/calculators`, "weekly", 0.8),
     ...calculatorSlugs.map((slug) => route(`${baseUrl}/calculators/${slug}`, "weekly", 0.7)),
     route(`${baseUrl}/about`, "monthly", 0.5),

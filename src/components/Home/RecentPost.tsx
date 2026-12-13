@@ -9,7 +9,7 @@ const RecentPost: React.FC<Props> = (blogs: any) => {
 
   return (
     <section className="w-full px-5 pt-14 sm:px-10 md:px-24 md:pt-20 sxl:px-32">
-      <SectionHeader eyebrow="Latest" title="Recent Posts" href="/categories/all" />
+      <SectionHeader eyebrow="Latest" title="Recent Posts" href="/recent" />
 
       <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {recent.map((blog: any) => (

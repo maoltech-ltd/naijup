@@ -21,7 +21,7 @@ function toSlug(value: string) {
 /** Super-admin tool to clear cached posts from Redis. */
 export default function PostCacheTools({ token }: { token: string }) {
   const [slug, setSlug] = useState("");
-  const [busy, setBusy] = useState<"" | "post" | "all">("");
+  const [busy, setBusy] = useState<"" | "post" | "all" | "home">("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -46,6 +46,24 @@ export default function PostCacheTools({ token }: { token: string }) {
           : `Cleared all cached posts (${data.deleted} key${data.deleted === 1 ? "" : "s"}).`
       );
       if (scope === "post") setSlug("");
+    } catch (e) {
+      setError(apiError(e));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const clearHome = async () => {
+    setBusy("home");
+    setError("");
+    setNotice("");
+    try {
+      const { data } = await api.post(
+        "v1/admin/admin/cache/home/clear/",
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setNotice(`Cleared home page cache (${data.deleted} key${data.deleted === 1 ? "" : "s"}).`);
     } catch (e) {
       setError(apiError(e));
     } finally {
@@ -91,11 +109,21 @@ export default function PostCacheTools({ token }: { token: string }) {
         >
           {busy === "all" ? "Clearing…" : "Clear all posts"}
         </button>
+        <button
+          type="button"
+          disabled={!!busy}
+          onClick={clearHome}
+          title="Clear the cached recent, most read and category lists shown on the home page"
+          className="rounded-lg border border-emerald-300 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/20"
+        >
+          {busy === "home" ? "Clearing…" : "Clear home page"}
+        </button>
       </form>
 
       <p className="mt-2 text-xs text-gray-500 dark:text-light/50">
         Clearing a post removes its cached page and related posts. Clearing all posts also removes cached post lists
-        (latest, categories, most read, analysis). Market data is not affected.
+        (latest, categories, most read, analysis). Clearing the home page only refreshes the recent, most read and
+        category lists; individual posts keep their cache. Market data is not affected.
       </p>
       {notice && <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-300">{notice}</p>}
       {error && (
