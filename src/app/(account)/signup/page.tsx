@@ -42,7 +42,7 @@ const SignUp = () => {
                         <input 
                             type="text"
                             {...register('username')} 
-                            className={`form-control w-full p-3 rounded-lg border ${errors.username ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`form-control w-full p-3 rounded-lg border bg-white text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 ${errors.username ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
                         />
                         {errors.username && <span className="text-red-500 text-sm">{errors.username?.message}</span>}
                     </div>
@@ -51,7 +51,7 @@ const SignUp = () => {
                         <input 
                             type="text"
                             {...register('email')} 
-                            className={`form-control w-full p-3 rounded-lg border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`form-control w-full p-3 rounded-lg border bg-white text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
                         />
                         {errors.email && <span className="text-red-500 text-sm">{errors.email?.message}</span>}
                     </div>
@@ -60,7 +60,7 @@ const SignUp = () => {
                         <input
                             type={showPassword ? "text" : "password"}
                             {...register('password')}
-                            className={`form-control w-full p-3 rounded-lg border ${errors.password ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`form-control w-full p-3 rounded-lg border bg-white text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 ${errors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
                         />
                         <div
                             className="absolute top-10 right-3 cursor-pointer text-gray-500"
