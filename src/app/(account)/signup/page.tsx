@@ -33,7 +33,7 @@ const SignUp = () => {
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-dark">
+        <div className="flex items-center justify-center min-h-screen bg-slate-100 dark:bg-dark">
             <div className="card w-full max-w-md bg-white dark:bg-dark rounded-lg shadow-lg p-6 space-y-4">
                 <h4 className="text-center text-2xl font-semibold dark:text-white">Register</h4>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -42,7 +42,7 @@ const SignUp = () => {
                         <input 
                             type="text"
                             {...register('username')} 
-                            className={`form-control w-full p-3 rounded-lg border bg-white text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 ${errors.username ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`form-control w-full p-3 rounded-lg border bg-white text-slate-900 placeholder-slate-400 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400 ${errors.username ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
                         />
                         {errors.username && <span className="text-red-500 text-sm">{errors.username?.message}</span>}
                     </div>
@@ -51,7 +51,7 @@ const SignUp = () => {
                         <input 
                             type="text"
                             {...register('email')} 
-                            className={`form-control w-full p-3 rounded-lg border bg-white text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`form-control w-full p-3 rounded-lg border bg-white text-slate-900 placeholder-slate-400 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400 ${errors.email ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
                         />
                         {errors.email && <span className="text-red-500 text-sm">{errors.email?.message}</span>}
                     </div>
@@ -60,10 +60,10 @@ const SignUp = () => {
                         <input
                             type={showPassword ? "text" : "password"}
                             {...register('password')}
-                            className={`form-control w-full p-3 rounded-lg border bg-white text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 ${errors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`form-control w-full p-3 rounded-lg border bg-white text-slate-900 placeholder-slate-400 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400 ${errors.password ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
                         />
                         <div
-                            className="absolute top-10 right-3 cursor-pointer text-gray-500"
+                            className="absolute top-10 right-3 cursor-pointer text-slate-500"
                             onClick={() => setShowPassword(prev => !prev)}
                         >
                             {showPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
