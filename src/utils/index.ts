@@ -39,3 +39,11 @@ export const readingTime = (content: any) => {
 
 export const formatReads = (count?: number) =>
     new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(count ?? 0);
+
+// Bio as clean paragraphs. Older profiles were saved with their paragraphs glued
+// together ("...technology.,My work..."), so those are split back apart.
+export const bioParagraphs = (bio?: string[] | string | null): string[] =>
+    (Array.isArray(bio) ? bio : [bio || ""])
+        .flatMap((text) => String(text ?? "").replace(/\.,(?=\s*[A-Z])/g, ".\n").split("\n"))
+        .map((text) => text.trim())
+        .filter(Boolean);

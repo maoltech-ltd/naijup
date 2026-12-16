@@ -5,6 +5,12 @@ import BlogPage from "./BlogPage";
 
 export const revalidate = 60;
 
+// Nothing is built ahead of time, but without this Next treats the route as fully
+// dynamic (`no-store`) and `revalidate` never applies.
+export function generateStaticParams() {
+  return [];
+}
+
 type BlogAuthor = {
   name?: string;
 };
@@ -34,23 +40,19 @@ type BlogPost = {
 const baseUrl = siteMetadata.siteUrl;
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
 
+// Only a real 404 from the API means "no such post". Any other failure is thrown:
+// answering 404 + noindex during an API hiccup tells Google to drop the article,
+// while an error is retried and leaves the cached copy in place.
 async function getBlog(slug: string): Promise<BlogPost | null> {
-  try {
-    const res = await fetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/`, {
-      next: { revalidate },
-    });
+  const res = await fetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/`, {
+    next: { revalidate },
+  });
 
-    if (!res.ok) throw new Error(`Failed to fetch blog: ${res.status}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to fetch blog: ${res.status}`);
 
-    const blog = await res.json();
-
-    if (!blog?.title) return null;
-
-    return blog;
-  } catch (error) {
-    console.error("Error fetching blog:", error);
-    return null;
-  }
+  const blog = await res.json();
+  return blog?.title ? blog : null;
 }
 
 async function getRelatedPosts(slug: string) {
@@ -103,11 +105,14 @@ function contentBlocks(content: any): any[] {
 }
 
 function firstParagraph(content: any) {
-  const paragraph = contentBlocks(content).find(
-    (block: any) => block.type === "paragraph" && block.data?.text
-  )?.data?.text;
+  // Editors often leave an empty "<br>" block or a short label on top; those made
+  // the meta description fall back to filler text.
+  const paragraphs = contentBlocks(content)
+    .filter((block: any) => block.type === "paragraph")
+    .map((block: any) => stripHtml(block.data?.text))
+    .filter(Boolean);
 
-  return stripHtml(paragraph);
+  return paragraphs.find((text) => text.length >= 60) || paragraphs[0] || "";
 }
 
 function truncateDescription(value: string) {

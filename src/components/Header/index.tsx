@@ -79,7 +79,7 @@ const Header = () => {
   const canViewAdminReports = canAccessAdminReports(user?.userEmail)
 
   return (
-    <div className="relative">
+    <div className="site-header relative">
       <div className="w-full items-center justify-around bg-black dark:bg-white py-2">
         <Link href="/">
           {isHome ? (

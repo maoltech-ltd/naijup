@@ -4,8 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, Eye, MessageCircle, PenLine, ThumbsUp } from "lucide-react";
 import siteMetadata from "@/src/utils/sitemetadata";
+import { bioParagraphs, formatReads } from "@/src/utils";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
+
+export const revalidate = 300;
+
+// Nothing is built ahead of time, but without this Next treats the route as fully
+// dynamic (`no-store`) and `revalidate` never applies.
+export function generateStaticParams() {
+  return [];
+}
 
 type AuthorProfile = {
   id: number;
@@ -31,15 +40,13 @@ type AuthorProfile = {
 };
 
 async function getAuthor(slug: string): Promise<AuthorProfile | null> {
-  try {
-    const res = await fetch(`${apiBaseUrl}v1/user/${slug}/`, {
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
+  const res = await fetch(`${apiBaseUrl}v1/user/${slug}/`, {
+    next: { revalidate },
+  });
+  // Other failures throw, so an API hiccup is never served as 404 + noindex.
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to fetch author: ${res.status}`);
+  return res.json();
 }
 
 function displayName(author: AuthorProfile) {
@@ -72,14 +79,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       images: [
         {
           url: author.profile_picture || `${siteMetadata.siteUrl}${siteMetadata.socialBanner}`,
-          width: 1200,
-          height: 630,
           alt: name,
         },
       ],
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title: `${name} - NaijUp Author`,
       description,
       images: [author.profile_picture || `${siteMetadata.siteUrl}${siteMetadata.socialBanner}`],
@@ -92,21 +97,24 @@ export default async function AuthorProfilePage({ params }: { params: { slug: st
   if (!author) notFound();
 
   const name = displayName(author);
-  const bio = Array.isArray(author.bio) ? author.bio.filter(Boolean) : [];
+  const bio = bioParagraphs(author.bio);
+  const url = `${siteMetadata.siteUrl}/user/${author.username}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name,
-    url: `${siteMetadata.siteUrl}/user/${params.slug}`,
-    image: author.profile_picture,
-    jobTitle: "Contributor",
-    worksFor: {
-      "@type": "Organization",
-      name: siteMetadata.siteName,
-      url: siteMetadata.siteUrl,
+    "@type": "ProfilePage",
+    dateCreated: author.created_at,
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${url}#person`,
+      name,
+      alternateName: author.username,
+      url,
+      image: author.profile_picture,
+      description: bio[0],
+      jobTitle: "Contributor",
+      worksFor: { "@id": `${siteMetadata.siteUrl}/#organization` },
     },
-    sameAs: [`${siteMetadata.siteUrl}/user/${params.slug}`],
   };
 
   return (
@@ -152,12 +160,12 @@ export default async function AuthorProfilePage({ params }: { params: { slug: st
                 { label: "Reads", value: author.total_views ?? 0, icon: Eye },
                 { label: "Likes", value: author.total_likes ?? 0, icon: ThumbsUp },
                 { label: "Comments", value: author.total_comments ?? 0, icon: MessageCircle },
-              ].map((item) => {
+              ].filter((item) => item.value > 0).map((item) => {
                 const Icon = item.icon;
                 return (
                   <div key={item.label} className="rounded-md border border-dark/10 p-4 dark:border-light/10">
                     <Icon className="h-4 w-4 text-accent dark:text-accentDark" />
-                    <p className="mt-2 text-2xl font-bold">{item.value}</p>
+                    <p className="mt-2 text-2xl font-bold">{formatReads(item.value)}</p>
                     <p className="text-xs font-semibold uppercase tracking-wide text-gray dark:text-light/50">
                       {item.label}
                     </p>
@@ -195,11 +203,22 @@ export default async function AuthorProfilePage({ params }: { params: { slug: st
               {author.latest_posts.map((post) => (
                 <article key={post.id} className="group border-b border-dark/10 pb-5 dark:border-light/10">
                   <Link href={`/blog/${post.slug}`} className="block">
+                    {post.image_links && (
+                      <div className="relative mb-3 aspect-[16/9] overflow-hidden rounded-lg bg-dark/5 dark:bg-light/5">
+                        <Image
+                          src={post.image_links}
+                          alt=""
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
                     <h3 className="text-lg font-semibold leading-snug group-hover:text-accent dark:group-hover:text-accentDark">
                       {post.title}
                     </h3>
                     <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-gray dark:text-light/50">
-                      {post.category}
+                      {post.category} · {new Date(post.publication_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" })}
                     </p>
                   </Link>
                 </article>

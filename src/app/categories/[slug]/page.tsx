@@ -6,6 +6,12 @@ import BlogLayoutThree from "@/src/components/Blog/BlogLayoutThree";
 
 export const revalidate = 300;
 
+// Nothing is built ahead of time, but without this Next treats the route as fully
+// dynamic (`no-store`) and `revalidate` never applies.
+export function generateStaticParams() {
+  return [];
+}
+
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
 
 const categoryDescriptions: Record<string, string> = {
@@ -34,18 +40,16 @@ async function fetchCategoryPosts(slug: string) {
       ? "v1/blog/latest-posts/?page_size=10"
       : `v1/blog/latest-posts/category/${slug}/?page_size=10`;
 
-  try {
-    const res = await fetch(`${apiBaseUrl}${path}`, {
-      next: { revalidate },
-    });
+  const res = await fetch(`${apiBaseUrl}${path}`, {
+    next: { revalidate },
+  });
 
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data?.results ?? [];
-  } catch (error) {
-    console.error(`Category fetch error for ${slug}:`, error);
-    return [];
-  }
+  // Other failures throw, so an empty category page is never cached or indexed.
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`Failed to fetch category ${slug}: ${res.status}`);
+
+  const data = await res.json();
+  return data?.results ?? [];
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {

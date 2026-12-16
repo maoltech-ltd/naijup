@@ -1,6 +1,5 @@
 import api from "@/src/api";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { headers } from "next/headers";
 
 
 export interface UserState {
@@ -143,7 +142,7 @@ const userSlice = createSlice({
                 state.token = action.payload.token;
                 state.profilePicture = action.payload.data.profile_picture;
                 state.bio = action.payload.data.bio;
-                state.createdAt = action.payload.data.createdAt;
+                state.createdAt = action.payload.data.created_at;
                 state.isLoggedIn = true;
                 state.status = "fulfilled";
                 state.isAuthor = action.payload.data.is_author;
@@ -171,8 +170,8 @@ const userSlice = createSlice({
                 state.status = "rejected";
             })
             .addCase(updateUserProfile.fulfilled, (state, action) => {
-                state.userName = action.payload.userName;
-                state.userEmail = action.payload.userEmail;
+                state.userName = action.payload.username;
+                state.userEmail = action.payload.email;
                 state.profilePicture = action.payload.profile_picture;
                 state.bio = action.payload.bio;
                 state.firstName = action.payload.first_name;

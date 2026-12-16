@@ -78,7 +78,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
   title: {
-    template: `%s | ${siteMetadata.title}`,
+    // Short suffix: the full site title added 60+ characters to every headline.
+    template: `%s | ${siteMetadata.siteName}`,
     default: siteMetadata.title,
   },
   icons: {

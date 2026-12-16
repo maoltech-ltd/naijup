@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { bioParagraphs as toParagraphs, formatReads } from "@/src/utils";
 import { BarChart3, Eye, Mail, MessageCircle, PenLine, ThumbsUp, UserRound } from "lucide-react";
 
 export type AuthorProfile = {
@@ -42,7 +43,7 @@ const AuthorSection = ({ author }: AuthorSectionProps) => {
 
   const displayName = [first_name, last_name].filter(Boolean).join(" ") || username || "NaijUp Author";
   const authorHandle = username ? `@${username}` : "NaijUp contributor";
-  const bioParagraphs = Array.isArray(bio) ? bio.filter((paragraph) => paragraph?.trim()) : [];
+  const bioParagraphs = toParagraphs(bio).slice(0, 2);
 
   return (
     <section className="mt-20" aria-labelledby="author-section-title">
@@ -123,12 +124,12 @@ const AuthorSection = ({ author }: AuthorSectionProps) => {
               { label: "Reads", value: total_views ?? 0, icon: Eye },
               { label: "Likes", value: total_likes ?? 0, icon: ThumbsUp },
               { label: "Comments", value: total_comments ?? 0, icon: MessageCircle },
-            ].map((item) => {
+            ].filter((item) => item.value > 0).map((item) => {
               const Icon = item.icon;
               return (
                 <div key={item.label} className="rounded-md bg-surface-light p-4 dark:bg-surface-dark">
                   <Icon className="h-4 w-4 text-accent dark:text-accentDark" aria-hidden="true" />
-                  <p className="mt-2 text-2xl font-bold text-dark dark:text-light">{item.value}</p>
+                  <p className="mt-2 text-2xl font-bold text-dark dark:text-light">{formatReads(item.value)}</p>
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray dark:text-neutral-400">
                     {item.label}
                   </p>
@@ -163,7 +164,7 @@ const AuthorSection = ({ author }: AuthorSectionProps) => {
                 Latest by {displayName}
               </h3>
               <div className="mt-4 space-y-3">
-                {latest_posts.map((post) => (
+                {latest_posts.slice(0, 3).map((post) => (
                   <Link
                     key={post.id}
                     href={`/blog/${post.slug}`}

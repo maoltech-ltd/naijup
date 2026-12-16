@@ -146,6 +146,22 @@ html.naijup-ad-free .adsbygoogle-noablate {
   display: none !important;
 }
 
+/* Auto ads were inserting a ~380px unit above the content about 3s after load,
+   pushing the whole page down (CLS 0.39 on every page in Search Console). These
+   rules leave the slots above the main content without a box, so AdSense doesn't
+   fill them; ads from the main content down are unaffected. Mark the first
+   element ads may follow with .ads-below-here. */
+.site-header .google-auto-placed,
+.site-header + .google-auto-placed,
+.site-strip + .google-auto-placed,
+.no-auto-ads .google-auto-placed {
+  display: none !important;
+}
+
+.google-auto-placed:has(~ .ads-below-here) {
+  display: none !important;
+}
+
 @layer utilities {
   .no-scrollbar {
     -ms-overflow-style: none;

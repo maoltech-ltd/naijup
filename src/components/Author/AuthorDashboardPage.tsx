@@ -45,6 +45,9 @@ const formatPeriodLabel = (start?: string, end?: string) => {
   })}`;
 };
 
+// Page size of the API's AuthorPostsPagination.
+const POSTS_PER_PAGE = 10;
+
 export default function AuthorDashboardClient() {
   const dispatch = useAppDispatch();
 
@@ -53,8 +56,7 @@ export default function AuthorDashboardClient() {
   const canViewAdminReports = canAccessAdminReports(user?.userEmail);
   const monthlyStats = stats?.monthly_stats;
 
-  // const [hoveredPost, setHoveredPost] = useState<any>(null);
-  const [hoveredId, setHoveredId] = useState<number | string | null>(null);
+  const [postsPage, setPostsPage] = useState(1);
   const [selectedWriterId, setSelectedWriterId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -62,13 +64,17 @@ export default function AuthorDashboardClient() {
     if (user?.token) {
       if (user.isAuthor) {
         dispatch(fetchAuthorMe(user.token));
-        dispatch(fetchAuthorPosts({ token: user.token, page: 1 }));
       }
       if (canAccessAdminReports(user.userEmail)) {
         dispatch(fetchSuperAuthorOverview(user.token));
       }
     }
   }, [user, dispatch]);
+
+  useEffect(() => {
+    if (!user?.token || !user.isAuthor) return;
+    dispatch(fetchAuthorPosts({ token: user.token, page: postsPage }));
+  }, [user?.token, user?.isAuthor, postsPage, dispatch]);
 
   useEffect(() => {
     if (!user?.token || !selectedWriterId) return;
@@ -151,12 +157,12 @@ export default function AuthorDashboardClient() {
                   >
                     Create New Post
                   </Link>
-                  <Link
-                    href="/editpost"
+                  <a
+                    href="#your-posts"
                     className="px-4 py-2 bg-gray-700 text-white rounded-lg text-center hover:bg-gray-800 transition"
                   >
                     Manage Posts
-                  </Link>
+                  </a>
                   {canViewAdminReports && (
                     <Link
                       href="/admin/reports"
@@ -190,6 +196,14 @@ export default function AuthorDashboardClient() {
                 >
                   Edit Profile
                 </Link>
+                {user.isAuthor && user.userName && (
+                  <Link
+                    href={`/user/${user.userName}`}
+                    className="block mt-3 px-4 py-2 border border-gray-300 text-gray-900 dark:border-gray-600 dark:text-light rounded-lg text-center hover:border-accent transition"
+                  >
+                    View public author page
+                  </Link>
+                )}
               </motion.div>
             </div>
 
@@ -359,7 +373,7 @@ export default function AuthorDashboardClient() {
             )}
 
             {/* Posts Section */}
-            <div className="p-6 bg-white dark:bg-dark rounded-xl shadow-md">
+            <div id="your-posts" className="mt-10 p-6 bg-white dark:bg-dark rounded-xl shadow-md">
               <h2 className="text-2xl font-semibold mb-6 text-gray-900 dark:text-light">
                 Your Posts
               </h2>
@@ -374,56 +388,66 @@ export default function AuthorDashboardClient() {
                 <p className="text-gray-600 dark:text-light">Loading posts...</p>
               )}
 
-              <div className="space-y-6">
-                {posts?.results?.map((post) => (
-                  <motion.div
-                    layout="position"
-                    key={post.id}
-                    whileHover={{ scale: 1.01 }}
-                    className="p-5 rounded-xl bg-gray-50 dark:bg-dark hover:bg-gray-100 dark:hover:bg-gray-600 shadow-sm transition relative"
-                    onMouseEnter={() => setHoveredId(post.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                  >
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-light">
-                      {post.title}
-                    </h3>
-                    <p className="text-gray-600 dark:text-light">{post.category}</p>
+              {status === "failed" && (
+                <p className="text-sm text-red-600 dark:text-red-400">
+                  Your posts could not be loaded. Please refresh, or sign in again.
+                </p>
+              )}
+              {status === "succeeded" && posts?.count === 0 && (
+                <p className="text-sm text-gray-600 dark:text-light/70">You haven&apos;t published a post yet.</p>
+              )}
 
+              <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+                {posts?.results?.map((post) => (
+                  <li key={post.id} className="py-4">
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="text-blue-700 dark:text-blue-300 mt-2 inline-block underline underline-offset-4"
+                      className="font-semibold text-gray-900 hover:text-accent dark:text-light dark:hover:text-accentDark"
                     >
-                      View Post →
+                      {post.title}
                     </Link>
-                    <ClearPostCacheButton slug={post.slug} token={user.token} className="ml-4 mt-2" />
-
-                    {hoveredId === post.id && (
-                      <motion.div
-                        layout="position"
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="absolute right-0 top-0 p-4 bg-white dark:bg-dark shadow-xl w-64 rounded-lg"
+                    <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-light/60">
+                      <span className="capitalize">{post.category}</span>
+                      <span>{new Date(post.publication_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                      <span>{(post.stats?.total_views ?? 0).toLocaleString()} reads</span>
+                      <span>{(post.stats?.unique_views ?? 0).toLocaleString()} unique</span>
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">
+                      <Link
+                        href={`/editpost/${post.slug}`}
+                        className="font-semibold text-accent underline underline-offset-4 dark:text-accentDark"
                       >
-                        <h4 className="font-semibold text-gray-900 dark:text-light">Post Stats</h4>
-                        {post.stats ? (
-                          <div className="mt-2 text-sm space-y-1 text-gray-700 dark:text-light">
-                            <p>Total Views: {post.stats.total_views}</p>
-                            <p>Unique Views: {post.stats.unique_views}</p>
-                            <p>Avg Time: {post.stats.average_time_spent} sec</p>
-                            <p>
-                              Last Viewed:{" "}
-                              {new Date(post.stats.last_viewed).toLocaleString()}
-                            </p>
-                          </div>
-                        ) : (
-                          <p className="text-gray-400 text-sm mt-2">No stats yet.</p>
-                        )}
-                      </motion.div>
-                    )}
-                  </motion.div>
+                        Edit
+                      </Link>
+                      <ClearPostCacheButton slug={post.slug} token={user.token} />
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
+
+              {(posts?.previous || posts?.next) && (
+                <nav aria-label="Your posts pages" className="mt-4 flex items-center justify-between text-sm">
+                  <button
+                    type="button"
+                    disabled={!posts.previous || status === "loading"}
+                    onClick={() => setPostsPage((page) => page - 1)}
+                    className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-900 disabled:opacity-40 dark:border-gray-600 dark:text-light"
+                  >
+                    Newer
+                  </button>
+                  <span className="text-gray-600 dark:text-light/60">
+                    Page {postsPage} of {Math.ceil(posts.count / POSTS_PER_PAGE)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!posts.next || status === "loading"}
+                    onClick={() => setPostsPage((page) => page + 1)}
+                    className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-900 disabled:opacity-40 dark:border-gray-600 dark:text-light"
+                  >
+                    Older
+                  </button>
+                </nav>
+              )}
             </div>
           </motion.div>
         )}

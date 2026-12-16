@@ -84,21 +84,24 @@ const TreasuryBillCalculator = () => {
                   : "border-slate-200 text-slate-700 hover:border-emerald-500 dark:border-slate-800 dark:text-light"
               }`}
             >
-              {days}-day{liveTenor ? ` · ${liveTenor.discount_rate.toFixed(2)}%` : ""}
+              {days}-day{liveTenor ? (
+                ` · ${liveTenor.discount_rate.toFixed(2)}%`
+              ) : liveStatus === "failed" ? null : (
+                <span aria-hidden className="invisible"> · 00.00%</span>
+              )}
             </button>
           );
         })}
       </div>
-      {liveStatus === "succeeded" && liveData?.as_of && (
-        <p className="mb-4 text-xs text-gray-400">
-          Live rates from {liveData.source}, as of {liveData.as_of}. Rates are editable below.
-        </p>
-      )}
-      {liveStatus === "failed" && (
-        <p className="mb-4 text-xs text-amber-600">
-          Could not load live CBN rates right now — enter the discount rate manually.
-        </p>
-      )}
+      {/* Always rendered, so the form below doesn't jump when the rates arrive. */}
+      <p className={`mb-4 min-h-[3rem] text-xs ${liveStatus === "failed" ? "text-amber-600" : "text-gray-400"}`}>
+        {liveStatus === "failed"
+          ? "Could not load live CBN rates right now — enter the discount rate manually."
+          : liveStatus === "succeeded"
+            ? liveData?.as_of &&
+              `Live rates from ${liveData.source}, as of ${liveData.as_of}. Rates are editable below.`
+            : "Loading live CBN rates…"}
+      </p>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <CalculatorField label="Face value" value={faceValue} onChange={setFaceValue} suffix="NGN" />

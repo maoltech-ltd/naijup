@@ -5,6 +5,12 @@ import CompanyPage from "./CompanyPage";
 
 export const revalidate = 300;
 
+// Nothing is built ahead of time, but without this Next treats the route as fully
+// dynamic (`no-store`) and `revalidate` never applies.
+export function generateStaticParams() {
+  return [];
+}
+
 const baseUrl = siteMetadata.siteUrl;
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
 
@@ -52,19 +58,16 @@ export type Company = {
 };
 
 async function getCompany(slug: string): Promise<Company | null> {
-  try {
-    const res = await fetch(`${apiBaseUrl}v1/company/${slug}/`, {
-      next: { revalidate },
-    });
+  const res = await fetch(`${apiBaseUrl}v1/company/${slug}/`, {
+    next: { revalidate },
+  });
 
-    if (!res.ok) return null;
-    const company = await res.json();
-    if (!company?.name) return null;
-    return company;
-  } catch (error) {
-    console.error("Error fetching company:", error);
-    return null;
-  }
+  // Other failures throw, so an API hiccup is never served as 404 + noindex.
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to fetch company: ${res.status}`);
+
+  const company = await res.json();
+  return company?.name ? company : null;
 }
 
 function absoluteUrl(path?: string) {
