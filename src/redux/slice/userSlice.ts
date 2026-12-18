@@ -15,6 +15,7 @@ export interface UserState {
     profilePicture: String;
     createdAt: Date | null;
     isAuthor: Boolean;
+    isAdmin: boolean;
 }
 
 const initialState: UserState = {
@@ -29,7 +30,8 @@ const initialState: UserState = {
     bio: [],
     isLoggedIn: false,
     createdAt: null,
-    isAuthor: false
+    isAuthor: false,
+    isAdmin: false
 }
 
 
@@ -93,6 +95,7 @@ const userSlice = createSlice({
             state.status = "";
             state.createdAt = null;
             state.isAuthor = false;
+            state.isAdmin = false;
             state.firstName = "";
             state.lastName = "";
         },
@@ -108,6 +111,7 @@ const userSlice = createSlice({
             state.status = "";
             state.createdAt = null;
             state.isAuthor = false;
+            state.isAdmin = false;
             state.firstName = "";
             state.lastName = "";
         }
@@ -125,6 +129,7 @@ const userSlice = createSlice({
                 state.bio = action.payload.bio;
                 state.createdAt = action.payload.createdAt;
                 state.isAuthor = action.payload.is_author;
+                state.isAdmin = Boolean(action.payload.is_admin);
                 state.firstName = action.payload.first_name;
                 state.lastName = action.payload.last_name;
 
@@ -146,6 +151,7 @@ const userSlice = createSlice({
                 state.isLoggedIn = true;
                 state.status = "fulfilled";
                 state.isAuthor = action.payload.data.is_author;
+                state.isAdmin = Boolean(action.payload.data.is_admin);
                 state.firstName = action.payload.data.first_name;
                 state.lastName = action.payload.data.last_name;
             })

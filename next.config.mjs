@@ -89,6 +89,39 @@ const nextConfig = {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
           },
+          // Browsers only ever use HTTPS for the site and its subdomains for a
+          // year. Add "; preload" and submit to hstspreload.org only once every
+          // subdomain is confirmed to serve HTTPS (preload is hard to undo).
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains',
+          },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+          },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          // Report-only first: AdSense loads from many Google hosts, so check the
+          // browser console for violations before switching the key to
+          // 'Content-Security-Policy' to enforce it.
+          {
+            key: 'Content-Security-Policy-Report-Only',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.google.com https://*.adtrafficquality.google",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://res.cloudinary.com https://img.icons8.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.com.ng https://www.googletagmanager.com",
+              "font-src 'self' data:",
+              "connect-src 'self' https://api.naijup.ng https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.googletagmanager.com",
+              "frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://www.youtube.com",
+              "frame-ancestors 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "object-src 'none'",
+            ].join('; '),
+          },
         ],
       },
     ]

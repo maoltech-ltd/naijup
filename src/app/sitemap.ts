@@ -87,7 +87,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const blogRoutes: MetadataRoute.Sitemap = posts
-    .filter((blog) => blog.slug)
+    // Leave out test/help posts saved with raw titles as slugs ("Test Post",
+    // "Create Account"): a real slug never contains spaces.
+    .filter((blog) => blog.slug && !/\s/.test(blog.slug))
     .map((blog) =>
       route(
         `${baseUrl}/blog/${blog.slug}`,

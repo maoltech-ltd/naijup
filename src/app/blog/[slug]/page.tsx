@@ -1,9 +1,10 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import siteMetadata from "@/src/utils/sitemetadata";
 import BlogPage from "./BlogPage";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 // Nothing is built ahead of time, but without this Next treats the route as fully
 // dynamic (`no-store`) and `revalidate` never applies.
@@ -328,7 +329,7 @@ function BlogStructuredData({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
     />
   );
 }

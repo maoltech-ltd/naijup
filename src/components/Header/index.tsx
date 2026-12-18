@@ -76,7 +76,7 @@ const Header = () => {
 
   const pathname = usePathname()
   const isHome = pathname === "/"
-  const canViewAdminReports = canAccessAdminReports(user?.userEmail)
+  const canViewAdminReports = canAccessAdminReports(user)
 
   return (
     <div className="site-header relative">

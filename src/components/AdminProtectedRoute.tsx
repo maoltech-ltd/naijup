@@ -23,7 +23,7 @@ const AdminProtectedRoute = ({ children }: AdminProtectedRouteProps) => {
       return;
     }
 
-    if (!canAccessAdminReports(user.userEmail)) {
+    if (!canAccessAdminReports(user)) {
       router.push("/");
     }
   }, [rehydrated, router, user]);

@@ -25,7 +25,7 @@ const AuthorProtectedRoute = ({ children }: AuthorProtectedRouteProps) => {
     }
 
     // Logged in but not author → redirect home
-    if (!user.isAuthor && !canAccessAdminReports(user.userEmail)) {
+    if (!user.isAuthor && !canAccessAdminReports(user)) {
       router.push("/");
       return;
     }

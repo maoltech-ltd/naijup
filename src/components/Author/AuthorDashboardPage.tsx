@@ -53,7 +53,7 @@ export default function AuthorDashboardClient() {
 
   const { stats, posts, status, superOverview, superPosts, superStatus } = useSelector((state: RootState) => state.author);
   const user = useSelector((state: RootState) => state.user);
-  const canViewAdminReports = canAccessAdminReports(user?.userEmail);
+  const canViewAdminReports = canAccessAdminReports(user);
   const monthlyStats = stats?.monthly_stats;
 
   const [postsPage, setPostsPage] = useState(1);
@@ -65,7 +65,7 @@ export default function AuthorDashboardClient() {
       if (user.isAuthor) {
         dispatch(fetchAuthorMe(user.token));
       }
-      if (canAccessAdminReports(user.userEmail)) {
+      if (canAccessAdminReports(user)) {
         dispatch(fetchSuperAuthorOverview(user.token));
       }
     }

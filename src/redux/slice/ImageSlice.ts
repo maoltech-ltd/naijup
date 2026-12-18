@@ -30,13 +30,16 @@ const initialState: ImageState = {
 //     return response.data;
 //     }
 // });
-export const createImage = createAsyncThunk('posts/createImage', async (newImage: File, { rejectWithValue }) => {
+// Uploads need a signed-in user: the API refuses anonymous uploads.
+export const createImage = createAsyncThunk('posts/createImage', async (newImage: File, { rejectWithValue, getState }) => {
     if(newImage instanceof File){
         try {
             const formData = new FormData();
             formData.append('file', newImage)
-            const headers = {
-                'Content-Type': 'multipart/form-data'
+            const token = (getState() as { user?: { token?: string } }).user?.token;
+            const headers: Record<string, string> = {
+                'Content-Type': 'multipart/form-data',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
             }
             const response = await api.post('v1/file/', formData, {headers});
             return response.data;

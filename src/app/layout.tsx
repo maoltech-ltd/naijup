@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import siteMetadata from "../utils/sitemetadata"
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
@@ -49,22 +50,7 @@ const jsonLdWebSite = {
 }
 
 // JSON-LD finance entity
-const jsonLdFinancialService = {
-  "@context": "https://schema.org",
-  "@type": "FinancialService",
-  name: "NaijUp Market Watch",
-  url: `${siteUrl}/market`,
-  areaServed: {
-    "@type": "Country",
-    name: "Nigeria",
-  },
-  serviceType: [
-    "Naira exchange rates",
-    "NGX stock market data",
-    "Nigerian bonds",
-    "Cryptocurrency market data",
-  ],
-}
+
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -178,19 +164,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* JSON-LD Organization */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLdOrganization) }}
         />
 
         {/* JSON-LD WebSite */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
-        />
-
-        {/* JSON-LD Financial Service */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFinancialService) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLdWebSite) }}
         />
       </head>
       <body

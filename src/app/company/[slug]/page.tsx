@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -148,7 +149,7 @@ function CompanyStructuredData({ company, slug }: { company: Company; slug: stri
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
     />
   );
 }

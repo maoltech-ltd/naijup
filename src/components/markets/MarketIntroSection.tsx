@@ -29,7 +29,7 @@ const MarketIntroSEOSection = () => {
       <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold text-blue-600 dark:text-blue-400">
         <a className="rounded-md bg-blue-50 px-3 py-2 hover:bg-blue-100 dark:bg-blue-950/30" href="/categories/economy">Explore Economic Updates</a>
         <a className="rounded-md bg-blue-50 px-3 py-2 hover:bg-blue-100 dark:bg-blue-950/30" href="/categories/finance">Finance Insights</a>
-        <a className="rounded-md bg-blue-50 px-3 py-2 hover:bg-blue-100 dark:bg-blue-950/30" href="/market/stocks">Stock Market News</a>
+        <a className="rounded-md bg-blue-50 px-3 py-2 hover:bg-blue-100 dark:bg-blue-950/30" href="/categories/investment">Stocks &amp; Investment News</a>
       </div>
     </section>
   );

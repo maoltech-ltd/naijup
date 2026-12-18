@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import siteMetadata from "@/src/utils/sitemetadata";
 import { sortBlogs } from "@/src/utils";
@@ -128,7 +129,7 @@ function CategoryStructuredData({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
     />
   );
 }

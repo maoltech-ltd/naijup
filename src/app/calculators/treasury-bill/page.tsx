@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import CalculatorLayout from "@/src/components/calculators/CalculatorLayout";
@@ -27,7 +28,7 @@ const jsonLd = buildCalculatorJsonLd({ title, description, path: "/calculators/t
 const TreasuryBillCalculatorPage = () => {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <CalculatorLayout
         slug="treasury-bill"
         title="Treasury Bill Calculator"

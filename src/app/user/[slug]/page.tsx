@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -121,7 +122,7 @@ export default async function AuthorProfilePage({ params }: { params: { slug: st
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <main className="px-5 py-10 text-dark dark:text-light sm:px-10 md:px-24 sxl:px-32">
         <section className="grid gap-8 border-b border-dark/10 pb-10 dark:border-light/10 lg:grid-cols-[280px_1fr]">
