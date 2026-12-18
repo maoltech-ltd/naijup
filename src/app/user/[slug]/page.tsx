@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BarChart3, Eye, MessageCircle, PenLine, ThumbsUp } from "lucide-react";
 import siteMetadata from "@/src/utils/sitemetadata";
 import { bioParagraphs, formatReads } from "@/src/utils";
+import { metaDescription } from "@/src/utils/seoText";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
 
@@ -64,7 +65,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 
   const name = displayName(author);
-  const description = `${name} writes for NaijUp. Read author insights, recent stories, Nigerian finance coverage, markets, business, economy, and startup analysis.`;
+  // The author's own bio when there is one, so each author page has its own description.
+  const bio = bioParagraphs(author.bio).join(" ");
+  const description = metaDescription(
+    bio.length >= 50
+      ? bio
+      : `${name} writes for NaijUp. Read author insights, recent stories, Nigerian finance coverage, markets, business, economy, and startup analysis.`
+  );
   const url = `${siteMetadata.siteUrl}/user/${params.slug}`;
 
   return {

@@ -84,6 +84,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route(`${baseUrl}/about`, "monthly", 0.5),
     route(`${baseUrl}/contact`, "monthly", 0.5),
     route(`${baseUrl}/privacy-policy`, "yearly", 0.3),
+    route(`${baseUrl}/disclaimer`, "yearly", 0.3),
+    route(`${baseUrl}/editorial-policy`, "yearly", 0.3),
   ];
 
   const blogRoutes: MetadataRoute.Sitemap = posts

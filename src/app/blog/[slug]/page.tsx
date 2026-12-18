@@ -2,14 +2,41 @@ import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import siteMetadata from "@/src/utils/sitemetadata";
+import { metaDescription, plainText, seoTitle } from "@/src/utils/seoText";
 import BlogPage from "./BlogPage";
 
 export const revalidate = 600;
 
-// Nothing is built ahead of time, but without this Next treats the route as fully
-// dynamic (`no-store`) and `revalidate` never applies.
-export function generateStaticParams() {
-  return [];
+// Unlisted slugs are still rendered on first visit and then cached.
+export const dynamicParams = true;
+
+const PREBUILT_POSTS = 50;
+
+// The newest posts are rendered during the build and shipped in the incremental
+// cache, so their first visits after a deploy are cache hits instead of renders
+// in the Worker (10 ms CPU on the Free plan -> error 1102). Must stay defined
+// (even if empty): without it Next treats the route as fully dynamic and
+// `revalidate` never applies. Never fails the build: on any API error it
+// pre-builds nothing.
+export async function generateStaticParams() {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/"}v1/blog/latest-posts/?page_size=${PREBUILT_POSTS}`,
+      { next: { revalidate } }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const posts: { slug?: string }[] = Array.isArray(data) ? data : data?.results ?? [];
+    return posts
+      .map((post) => post?.slug)
+      // Test posts saved with raw titles as slugs contain spaces; skip them.
+      .filter((slug): slug is string => !!slug && !/\s/.test(slug))
+      .slice(0, PREBUILT_POSTS)
+      .map((slug) => ({ slug }));
+  } catch (error) {
+    console.error("generateStaticParams (blog) failed:", error);
+    return [];
+  }
 }
 
 type BlogAuthor = {
@@ -36,6 +63,11 @@ type BlogPost = {
   slug: string;
   tags?: string[];
   is_premium?: boolean;
+  // Not sent by the API today; used as soon as the backend adds one of them.
+  meta_description?: string;
+  seo_description?: string;
+  excerpt?: string;
+  summary?: string;
 };
 
 const baseUrl = siteMetadata.siteUrl;
@@ -56,19 +88,41 @@ async function getBlog(slug: string): Promise<BlogPost | null> {
   return blog?.title ? blog : null;
 }
 
-async function getRelatedPosts(slug: string) {
+function listResults(data: any): any[] {
+  if (Array.isArray(data)) return data;
+  return Array.isArray(data?.results) ? data.results : [];
+}
+
+// Up to 6 other posts from the same category, rendered as plain links in the
+// server HTML so older posts get internal links. Falls back to the category's
+// latest posts when the related endpoint is empty or fails.
+async function getRelatedPosts(slug: string, category?: string) {
+  let posts: any[] = [];
   try {
     const res = await fetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/related/`, {
       next: { revalidate: 300 },
     });
-
-    if (!res.ok) return [];
-
-    return await res.json();
+    if (res.ok) posts = listResults(await res.json());
   } catch (error) {
     console.error("Error fetching related posts:", error);
-    return [];
   }
+
+  if (posts.length < 4 && category) {
+    try {
+      const res = await fetch(
+        `${apiBaseUrl}v1/blog/latest-posts/category/${encodeURIComponent(category)}/?page_size=8`,
+        { next: { revalidate: 300 } }
+      );
+      if (res.ok) posts = [...posts, ...listResults(await res.json())];
+    } catch (error) {
+      console.error("Error fetching category posts:", error);
+    }
+  }
+
+  const seen = new Set([slug]);
+  return posts
+    .filter((post) => post?.slug && !seen.has(post.slug) && seen.add(post.slug))
+    .slice(0, 6);
 }
 
 async function getAuthorProfile(authorId?: string): Promise<AuthorProfile | null> {
@@ -88,37 +142,28 @@ async function getAuthorProfile(authorId?: string): Promise<AuthorProfile | null
   }
 }
 
-function stripHtml(value = "") {
-  return value
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 function contentBlocks(content: any): any[] {
   if (Array.isArray(content)) return content;
   if (Array.isArray(content?.blocks)) return content.blocks;
   return [];
 }
 
-function firstParagraph(content: any) {
-  // Editors often leave an empty "<br>" block or a short label on top; those made
-  // the meta description fall back to filler text.
+// Opening text for the meta description: starts at the first real paragraph
+// (editors often leave an empty "<br>" block or a short label on top) and takes
+// enough following paragraphs to fill a full-length description.
+function openingText(content: any) {
   const paragraphs = contentBlocks(content)
     .filter((block: any) => block.type === "paragraph")
-    .map((block: any) => stripHtml(block.data?.text))
+    .map((block: any) => plainText(block.data?.text))
     .filter(Boolean);
 
-  return paragraphs.find((text) => text.length >= 60) || paragraphs[0] || "";
-}
-
-function truncateDescription(value: string) {
-  if (value.length <= 160) return value;
-  return `${value.slice(0, 157).trim()}...`;
+  const start = Math.max(0, paragraphs.findIndex((text) => text.length >= 60));
+  let text = "";
+  for (const paragraph of paragraphs.slice(start)) {
+    text = text ? `${text} ${paragraph}` : paragraph;
+    if (text.length > 160) break;
+  }
+  return text;
 }
 
 function absoluteUrl(path?: string) {
@@ -161,10 +206,16 @@ function articleImages(src?: string) {
   ];
 }
 
+// A hand-written summary wins if the API ever sends one; otherwise the opening
+// paragraphs, ended on a full sentence where possible (see metaDescription).
 function blogDescription(blog: BlogPost) {
-  return truncateDescription(
-    firstParagraph(blog.content) ||
-      `Read ${blog.title} on NaijUp for Nigerian finance, markets, business, and economy insights.`
+  const written = [blog.meta_description, blog.seo_description, blog.excerpt, blog.summary]
+    .map((value) => plainText(value))
+    .find((value) => value.length >= 50);
+  return metaDescription(
+    written ||
+      openingText(blog.content) ||
+      `Read ${plainText(blog.title)} on NaijUp for Nigerian finance, markets, business, and economy insights.`
   );
 }
 
@@ -206,7 +257,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const author = authorName(blog.author, profile);
 
   return {
-    title: blog.title,
+    // <title> only: kept near 60 characters. og/twitter titles and the H1 keep
+    // the full headline.
+    title: seoTitle(blog.title),
     description,
     keywords: blogKeywords(blog),
     authors: [{ name: author, url: authorUrl(profile) }],
@@ -342,7 +395,7 @@ export default async function BlogSEOPage({ params }: { params: { slug: string }
   }
 
   const [relatedPosts, author] = await Promise.all([
-    getRelatedPosts(params.slug),
+    getRelatedPosts(params.slug, blog.category),
     getAuthorProfile(blog.author as unknown as string),
   ]);
 
