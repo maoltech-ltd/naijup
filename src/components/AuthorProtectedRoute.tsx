@@ -13,8 +13,11 @@ const AuthorProtectedRoute = ({ children }: AuthorProtectedRouteProps) => {
   const router = useRouter();
 
   const user = useSelector((state: RootState) => state.user);
+  // Wait for the saved session to load, or every refresh bounces to /signin.
+  const rehydrated = useSelector((state: RootState) => Boolean((state as any)._persist?.rehydrated));
 
   useEffect(() => {
+    if (!rehydrated) return;
     // Not logged in → redirect to signin
     if (!user.userId || user.userId === "") {
       router.push("/signin");
@@ -22,13 +25,15 @@ const AuthorProtectedRoute = ({ children }: AuthorProtectedRouteProps) => {
     }
 
     // Logged in but not author → redirect home
-    if (!user.isAuthor && !canAccessAdminReports(user.userEmail)) {
+    if (!user.isAuthor && !canAccessAdminReports(user)) {
       router.push("/");
       return;
     }
-  }, [user, router]);
+  }, [rehydrated, user, router]);
 
   // Pass user to child (if your structure needs it)
+  if (!rehydrated || !user.userId) return null;
+
   return children({ user });
 };
 

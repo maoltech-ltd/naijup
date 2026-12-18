@@ -76,10 +76,10 @@ const Header = () => {
 
   const pathname = usePathname()
   const isHome = pathname === "/"
-  const canViewAdminReports = canAccessAdminReports(user?.userEmail)
+  const canViewAdminReports = canAccessAdminReports(user)
 
   return (
-    <div className="relative">
+    <div className="site-header relative">
       <div className="w-full items-center justify-around bg-black dark:bg-white py-2">
         <Link href="/">
           {isHome ? (

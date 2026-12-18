@@ -8,6 +8,11 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // The worker calls itself to refresh stale cached pages (open-next.config.ts).
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "naijup" }],
+  // Keep the variables set in the Cloudflare dashboard (Settings → Variables and
+  // Secrets) when deploying; without this every deploy deletes plain-text vars.
+  "keep_vars": true,
   "observability": {
     "enabled": true
   }

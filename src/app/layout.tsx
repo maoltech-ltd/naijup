@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import siteMetadata from "../utils/sitemetadata"
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
@@ -49,22 +50,7 @@ const jsonLdWebSite = {
 }
 
 // JSON-LD finance entity
-const jsonLdFinancialService = {
-  "@context": "https://schema.org",
-  "@type": "FinancialService",
-  name: "NaijUp Market Watch",
-  url: `${siteUrl}/market`,
-  areaServed: {
-    "@type": "Country",
-    name: "Nigeria",
-  },
-  serviceType: [
-    "Naira exchange rates",
-    "NGX stock market data",
-    "Nigerian bonds",
-    "Cryptocurrency market data",
-  ],
-}
+
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -78,7 +64,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
   title: {
-    template: `%s | ${siteMetadata.title}`,
+    // Short suffix: the full site title added 60+ characters to every headline.
+    template: `%s | ${siteMetadata.siteName}`,
     default: siteMetadata.title,
   },
   icons: {
@@ -153,6 +140,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://api.naijup.ng" />
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
+
+        {/* Google AdSense, in the server HTML so ads start right away for
+            everyone. A logged-in reader's ad requests are paused before the
+            tag loads; <AdSense /> resumes them unless the reader is Premium. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var u=JSON.parse(JSON.parse(localStorage.getItem("persist:root")||"{}").user||"{}");if(u.token){(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;if(localStorage.getItem("naijup:ad-free")==="1")document.documentElement.classList.add("naijup-ad-free")}}catch(e){}`,
+          }}
+        />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9335680421453806"
+          crossOrigin="anonymous"
+        />
         <link
           rel="alternate"
           type="application/rss+xml"
@@ -163,19 +164,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* JSON-LD Organization */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLdOrganization) }}
         />
 
         {/* JSON-LD WebSite */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
-        />
-
-        {/* JSON-LD Financial Service */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFinancialService) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLdWebSite) }}
         />
       </head>
       <body
@@ -197,9 +192,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', 'AW-933643807');
           `}
         </Script>
-
-        {/* Google Adsense is loaded by <AdSense /> in ClientWrapper so it can be
-            skipped for logged-in Premium readers. */}
       </body>
     </html>
   )

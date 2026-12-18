@@ -4,7 +4,7 @@ import siteMetadata from "@/src/utils/sitemetadata";
 import BlogContent from "@/src/components/Blog/BlogContent";
 import ForumReplySection from "@/src/components/Forum/ForumReplySection";
 
-export const revalidate = 30;
+export const revalidate = 120;
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
 

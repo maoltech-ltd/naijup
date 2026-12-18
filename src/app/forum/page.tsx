@@ -3,7 +3,7 @@ import Link from "next/link";
 import siteMetadata from "@/src/utils/sitemetadata";
 import { MessageCircle, Pin } from "lucide-react";
 
-export const revalidate = 30;
+export const revalidate = 120;
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/";
 

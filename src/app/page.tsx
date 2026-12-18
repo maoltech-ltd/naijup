@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import React from "react";
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
@@ -66,7 +67,7 @@ function HomeStructuredData({ blogs }: { blogs: any[] }) {
     return (
         <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
         />
     );
 }

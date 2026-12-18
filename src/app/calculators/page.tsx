@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { calculatorsList } from "@/src/components/calculators/calculatorsList";
@@ -28,7 +29,7 @@ const jsonLd = buildCalculatorJsonLd({ title, description, path: "/calculators" 
 const CalculatorsHub = () => {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
         <div>
           <h1 className="text-2xl font-bold text-dark dark:text-light sm:text-3xl">Financial Calculators</h1>

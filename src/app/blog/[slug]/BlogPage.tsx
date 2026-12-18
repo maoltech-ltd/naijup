@@ -115,7 +115,7 @@ export default function BlogPage({
     <>
       <ReadTracker slug={blog.slug} />
       <article className="pb-16">
-        <header className="px-5 pt-8 sm:px-10 md:pt-12">
+        <header className="no-auto-ads px-5 pt-8 sm:px-10 md:pt-12">
           <div className="mx-auto max-w-4xl">
             <div className="flex flex-wrap items-center gap-3">
               <Link
@@ -137,7 +137,20 @@ export default function BlogPage({
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dark/10 pt-4 text-sm text-gray dark:border-light/10 dark:text-light/55">
               {authorName && (
                 <>
-                  <span className="font-semibold text-dark dark:text-light">By {authorName}</span>
+                  <span className="font-semibold text-dark dark:text-light">
+                    By{" "}
+                    {author?.username ? (
+                      <Link
+                        href={`/user/${author.username}`}
+                        rel="author"
+                        className="hover:text-accent hover:underline dark:hover:text-accentDark"
+                      >
+                        {authorName}
+                      </Link>
+                    ) : (
+                      authorName
+                    )}
+                  </span>
                   <span aria-hidden className="h-1 w-1 rounded-full bg-current opacity-50" />
                 </>
               )}
@@ -168,7 +181,7 @@ export default function BlogPage({
           <GoogleDiscoverCTA variant="button" className="self-start lg:self-auto" />
         </div>
 
-        <div className="grid grid-cols-12 gap-y-8 px-5 md:px-10 lg:gap-10 sxl:gap-16 mt-8">
+        <div className="ads-below-here grid grid-cols-12 gap-y-8 px-5 md:px-10 lg:gap-10 sxl:gap-16 mt-8">
           <div className="col-span-12 lg:col-span-3">
             <aside className="sticky top-6 border-y border-dark/10 py-5 text-dark dark:border-light/10 dark:text-light">
               <p className="text-xs font-semibold uppercase tracking-widest text-accent dark:text-accentDark">

@@ -7,6 +7,7 @@ import { Button } from "@headlessui/react";
 import { createImage } from "@/src/redux/slice/ImageSlice";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { bioParagraphs } from "@/src/utils";
 
 const EditProfile = ({ user }: any) => {
   const dispatch = useAppDispatch();
@@ -16,7 +17,8 @@ const EditProfile = ({ user }: any) => {
     firstName: user.firstName,
     lastName: user.lastName,
     username: user.userName,
-    bio: user.bio,
+    // One paragraph per line in the textarea; split back into a list on save.
+    bio: bioParagraphs(user.bio).join("\n"),
     profilePicture: user.profilePicture,
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -60,7 +62,7 @@ const EditProfile = ({ user }: any) => {
         }
       }
 
-      const bioArray = formData.bio.split("\n");
+      const bioArray = bioParagraphs(formData.bio);
 
       const updateResult = await dispatch(
         updateUserProfile({

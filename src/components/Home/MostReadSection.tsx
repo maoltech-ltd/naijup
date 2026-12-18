@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import { fetchMostReadPosts } from "@/src/app/homeData"
 import siteMetadata from "@/src/utils/sitemetadata"
 import MostReadPosts from "./MostReadPosts"
@@ -23,7 +24,7 @@ export default async function MostReadSection() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <MostReadPosts posts={mostRead} />
     </>

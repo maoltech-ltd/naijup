@@ -297,7 +297,7 @@ export default function AdminPremiumPage() {
   return (
     <AdminProtectedRoute>
       {({ user }: any) =>
-        user?.token && canAccessAdminReports(user.userEmail) ? <PremiumAdmin token={user.token} /> : null
+        user?.token && canAccessAdminReports(user) ? <PremiumAdmin token={user.token} /> : null
       }
     </AdminProtectedRoute>
   );

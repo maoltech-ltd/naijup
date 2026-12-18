@@ -1,3 +1,4 @@
+import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -106,7 +107,7 @@ const Market = () => {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(marketJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(marketJsonLd) }}
       />
       <MarketCoverSection />
       <MarketHighlightTicker title="Market highlight watch" />

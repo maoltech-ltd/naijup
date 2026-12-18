@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { safeUrl, sanitizeInlineHtml } from "@/src/utils/sanitizeHtml";
 
 // List items are HTML strings (list plugin v1) or { content, items } objects (v2).
 const ListItems = ({ items, style }: { items: any[]; style?: string }) => {
@@ -10,7 +11,7 @@ const ListItems = ({ items, style }: { items: any[]; style?: string }) => {
         const children = typeof listItem === "object" ? listItem?.items : null;
         return (
           <li key={listItemIndex} className="mb-1">
-            <span dangerouslySetInnerHTML={{ __html: html }} />
+            <span dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(html) }} />
             {children?.length ? <ListItems items={children} style={style} /> : null}
           </li>
         );
@@ -29,7 +30,7 @@ const BlogContent = ({ content }: any) => {
         if (item.type === "paragraph") {
           return (
             <p key={index} className="mb-4 text-lg">
-              <span dangerouslySetInnerHTML={{ __html: item.data.text }} />
+              <span dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(item.data?.text) }} />
             </p>
           );
         }
@@ -50,7 +51,7 @@ const BlogContent = ({ content }: any) => {
             <Tag
               key={index}
               className={`mt-6 mb-3 font-bold text-black dark:text-white ${sizeClass}`}
-              dangerouslySetInnerHTML={{ __html: item.data.text }}
+              dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(item.data?.text) }}
             />
           );
         }
@@ -100,7 +101,7 @@ const BlogContent = ({ content }: any) => {
                         <th
                           key={cellIndex}
                           className="border border-gray-300 px-4 py-2 text-left font-bold"
-                          dangerouslySetInnerHTML={{ __html: cell }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(cell) }}
                         />
                       ))}
                     </tr>
@@ -113,7 +114,7 @@ const BlogContent = ({ content }: any) => {
                         <td
                           key={cellIndex}
                           className="border border-gray-300 px-4 py-2"
-                          dangerouslySetInnerHTML={{ __html: cell }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(cell) }}
                         />
                       ))}
                     </tr>
@@ -133,22 +134,24 @@ const BlogContent = ({ content }: any) => {
         if (item.type === "quote") {
           return (
             <blockquote key={index} className="mb-4 border-l-4 pl-4 italic">
-              <span dangerouslySetInnerHTML={{ __html: item.data?.text || "" }} />
+              <span dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(item.data?.text) }} />
             </blockquote>
           );
         }
 
         // Handle links
         if (item.type === "linkTool") {
+          const href = safeUrl(item.data?.link);
+          if (!href) return null;
           return (
             <a
               key={index}
-              href={item.data.link}
+              href={href}
               className="text-blue-600 underline"
               target="_blank"
               rel="noopener noreferrer"
             >
-              {item.data.link}
+              {href}
             </a>
           );
         }

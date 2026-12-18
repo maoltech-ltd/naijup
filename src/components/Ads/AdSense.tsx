@@ -1,26 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Script from "next/script";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/src/redux/store";
 import { getPremiumStatus } from "@/src/utils/premium";
 
-const ADSENSE_SRC =
-  "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9335680421453806";
 const AD_FREE_CLASS = "naijup-ad-free";
+const AD_FREE_KEY = "naijup:ad-free";
 
 /**
- * Loads Google AdSense (auto ads) for everyone except logged-in Premium
- * readers. Waits for the persisted user to rehydrate and, if logged in, for
- * the Premium check before deciding, so Premium readers never get the script.
- * If ads were already loaded (e.g. the reader just signed in or subscribed),
- * the `naijup-ad-free` class on <html> hides any placed ad units.
+ * The AdSense tag is in the server HTML (app/layout.tsx), and an inline script
+ * there pauses ad requests for logged-in readers before it loads. This decides
+ * once the user has rehydrated: Premium readers stay paused (and the
+ * `naijup-ad-free` class hides any unit already placed); everyone else is
+ * resumed. Logged-out visitors are never paused.
  */
+function setAdFree(adFree: boolean) {
+  const w = window as any;
+  w.adsbygoogle = w.adsbygoogle || [];
+  w.adsbygoogle.pauseAdRequests = adFree ? 1 : 0;
+  document.documentElement.classList.toggle(AD_FREE_CLASS, adFree);
+  try {
+    if (adFree) localStorage.setItem(AD_FREE_KEY, "1");
+    else localStorage.removeItem(AD_FREE_KEY);
+  } catch {}
+}
+
 export default function AdSense() {
   const rehydrated = useSelector((state: RootState) => Boolean((state as any)._persist?.rehydrated));
   const token = useSelector((state: RootState) => state.user?.token);
-  const [adFree, setAdFree] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!rehydrated) return;
@@ -29,7 +37,6 @@ export default function AdSense() {
       return;
     }
     let cancelled = false;
-    setAdFree(null);
     getPremiumStatus(token)
       .then((status) => !cancelled && setAdFree(Boolean(status.is_premium)))
       .catch(() => !cancelled && setAdFree(false));
@@ -38,10 +45,5 @@ export default function AdSense() {
     };
   }, [rehydrated, token]);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle(AD_FREE_CLASS, adFree === true);
-  }, [adFree]);
-
-  if (adFree !== false) return null;
-  return <Script id="google-adsense" strategy="lazyOnload" src={ADSENSE_SRC} crossOrigin="anonymous" />;
+  return null;
 }
