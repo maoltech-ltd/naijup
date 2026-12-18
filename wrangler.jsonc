@@ -10,6 +10,11 @@
   },
   // The worker calls itself to refresh stale cached pages (open-next.config.ts).
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "naijup" }],
+  // Page cache (open-next.config.ts). CREATE THE BUCKET BEFORE DEPLOYING:
+  // Cloudflare dashboard → R2 → Create bucket → name "naijup-inc-cache"
+  // (or `npx wrangler r2 bucket create naijup-inc-cache`). If it does not exist,
+  // `opennextjs-cloudflare deploy` fails while uploading the pre-built pages.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "naijup-inc-cache" }],
   // Keep the variables set in the Cloudflare dashboard (Settings → Variables and
   // Secrets) when deploying; without this every deploy deletes plain-text vars.
   "keep_vars": true,

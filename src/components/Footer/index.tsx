@@ -168,12 +168,18 @@ const Footer = () => {
           <span>
             &copy; {currentYear} NaijUp. All rights reserved.
           </span>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <Link href="/sitemap.xml" className="underline underline-offset-4 hover:text-white transition-colors">
               Sitemap
             </Link>
             <Link href="/privacy-policy" className="underline underline-offset-4 hover:text-white transition-colors">
               Privacy Policy
+            </Link>
+            <Link href="/disclaimer" className="underline underline-offset-4 hover:text-white transition-colors">
+              Disclaimer
+            </Link>
+            <Link href="/editorial-policy" className="underline underline-offset-4 hover:text-white transition-colors">
+              Editorial Policy
             </Link>
           </div>
           <span>

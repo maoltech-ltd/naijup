@@ -127,6 +127,24 @@ const nextConfig = {
     ]
   },
 
+  // Paginated listings keep public URLs like /recent?page=2, but are served by
+  // internal /p/[page] routes. Reading searchParams would make the pages dynamic
+  // (rendered on every request, error 1102 on Workers Free); as path routes they
+  // are cached ISR pages. beforeFiles, because OpenNext skips afterFiles rewrites
+  // for static routes such as /recent.
+  async rewrites() {
+    const page = [{ type: 'query', key: 'page', value: '^(?<page>[1-9]\\d{0,3})$' }]
+    return {
+      beforeFiles: [
+        { source: '/categories/:slug', has: page, destination: '/categories/:slug/p/:page' },
+        { source: '/recent', has: page, destination: '/recent/p/:page' },
+        { source: '/most-read', has: page, destination: '/most-read/p/:page' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
+
   async redirects() {
     return [
       // www -> apex (previously in vercel.json). The explicit "/" rule is needed

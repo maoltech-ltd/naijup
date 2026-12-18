@@ -28,7 +28,7 @@ export default function RelatedPosts({ posts = [] }: RelatedPostsProps) {
               Keep reading
             </p>
             <h2 className="mt-1 text-2xl font-bold text-dark dark:text-light">
-              Related Topics
+              Related posts
             </h2>
           </div>
         </div>
