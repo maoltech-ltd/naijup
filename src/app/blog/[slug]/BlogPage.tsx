@@ -115,7 +115,7 @@ export default function BlogPage({
     <>
       <ReadTracker slug={blog.slug} />
       <article className="pb-16">
-        <header className="no-auto-ads px-5 pt-8 sm:px-10 md:pt-12">
+        <header className="px-5 pt-8 sm:px-10 md:pt-12">
           <div className="mx-auto max-w-4xl">
             <div className="flex flex-wrap items-center gap-3">
               <Link
@@ -181,7 +181,7 @@ export default function BlogPage({
           <GoogleDiscoverCTA variant="button" className="self-start lg:self-auto" />
         </div>
 
-        <div className="ads-below-here grid grid-cols-12 gap-y-8 px-5 md:px-10 lg:gap-10 sxl:gap-16 mt-8">
+        <div className="grid grid-cols-12 gap-y-8 px-5 md:px-10 lg:gap-10 sxl:gap-16 mt-8">
           <div className="col-span-12 lg:col-span-3">
             <aside className="sticky top-6 border-y border-dark/10 py-5 text-dark dark:border-light/10 dark:text-light">
               <p className="text-xs font-semibold uppercase tracking-widest text-accent dark:text-accentDark">
