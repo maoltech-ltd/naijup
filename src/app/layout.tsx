@@ -129,6 +129,8 @@ export const metadata: Metadata = {
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
   category: "finance",
+  // Lets AdSense verify the site without the ad tag in the server HTML.
+  other: { "google-adsense-account": "ca-pub-9335680421453806" },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -141,19 +143,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://api.naijup.ng" />
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
 
-        {/* Google AdSense, in the server HTML so ads start right away for
-            everyone, logged in or not. Only a reader already known to be
-            Premium (flag saved by <AdSense /> on an earlier visit) is paused
-            before the tag loads; <AdSense /> re-checks and corrects it. */}
+        {/* Pauses ads early for a reader already known to have a paid, ad-free
+            subscription (flag saved by <AdSense /> on an earlier visit). */}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var u=JSON.parse(JSON.parse(localStorage.getItem("persist:root")||"{}").user||"{}");if(u.token&&localStorage.getItem("naijup:ad-free")==="1"){(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;document.documentElement.classList.add("naijup-ad-free")}}catch(e){}`,
           }}
-        />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9335680421453806"
-          crossOrigin="anonymous"
         />
         <link
           rel="alternate"
@@ -178,6 +173,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="font-mr bg-light dark:bg-dark"
       >
         <ClientWrapper>{children}</ClientWrapper>
+
+        {/* Google AdSense (Auto ads), on every page. Keep it lazyOnload: loaded any
+            earlier it inserts ads before React hydrates, and React then rebuilds
+            the page without them (errors 418/423). */}
+        <Script
+          id="google-adsense"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9335680421453806"
+          strategy="lazyOnload"
+          crossOrigin="anonymous"
+        />
 
         {/* Google Ads tag: lazyOnload keeps ~150 KB of gtag.js off the critical
             path (it was competing with the hero image for bandwidth). */}

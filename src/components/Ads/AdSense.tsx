@@ -9,14 +9,10 @@ const AD_FREE_CLASS = "naijup-ad-free";
 const AD_FREE_KEY = "naijup:ad-free";
 
 /**
- * The AdSense tag is in the server HTML (app/layout.tsx) and serves ads to
- * everyone straight away. Only a reader already known to be Premium (flag
- * saved here on an earlier visit) is paused before the tag loads.
- *
- * Once the user has rehydrated, this checks Premium status: Premium readers
- * (paid subscribers, staff and superusers, per the API's `is_premium`) get
- * ad requests paused and any placed unit hidden by the `naijup-ad-free`
- * class; everyone else, including when the check fails, keeps ads.
+ * The standard AdSense tag is in app/layout.tsx and runs on every page for
+ * everyone. The one exception is here: readers with a paid subscription were
+ * sold "Ad-free reading" (app/premium/page.tsx), so their ads are paused.
+ * Staff without a subscription see ads like any other visitor.
  */
 function setAdFree(adFree: boolean) {
   const w = window as any;
@@ -41,7 +37,7 @@ export default function AdSense() {
     }
     let cancelled = false;
     getPremiumStatus(token)
-      .then((status) => !cancelled && setAdFree(Boolean(status.is_premium)))
+      .then((status) => !cancelled && setAdFree(Boolean(status.is_subscribed)))
       .catch(() => !cancelled && setAdFree(false));
     return () => {
       cancelled = true;
