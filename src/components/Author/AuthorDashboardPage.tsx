@@ -20,6 +20,7 @@ import { canAccessAdminReports } from "@/src/utils/adminAccess";
 import PremiumFeeEditor from "@/src/components/Premium/PremiumFeeEditor";
 import PostCacheTools from "@/src/components/Admin/PostCacheTools";
 import HostingBadge from "@/src/components/Admin/HostingBadge";
+import VercelServerInfo from "@/src/components/Admin/VercelServerInfo";
 import ClearPostCacheButton from "@/src/components/Admin/ClearPostCacheButton";
 import { BarChart3, Eye, FileText, PenLine, ShieldCheck, UserPlus, Users } from "lucide-react";
 
@@ -103,7 +104,11 @@ export default function AuthorDashboardClient() {
             )}
             {canViewAdminReports && (
               <div className="mb-6">
-                <HostingBadge />
+                {process.env.NEXT_PUBLIC_HOSTING === "vercel" ? (
+                  user.token && <VercelServerInfo token={user.token} />
+                ) : (
+                  <HostingBadge />
+                )}
               </div>
             )}
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Cloud } from "lucide-react";
 
-/** Hosting platform this branch is built for (cloudflare branch). */
+/** Shown on Cloudflare builds; Vercel builds show VercelServerInfo instead. */
 const HOSTING_PLATFORM = "Cloudflare Workers (OpenNext)";
 
 type Trace = { colo?: string; ip?: string };

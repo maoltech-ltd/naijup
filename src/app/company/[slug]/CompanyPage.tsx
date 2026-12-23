@@ -129,7 +129,7 @@ export default function CompanyPage({
                     <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                       {exec.photo_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={exec.photo_url} alt={exec.name} className="h-full w-full object-cover" />
+                        <img src={exec.photo_url} alt={exec.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-sm font-bold text-gray-400">
                           {exec.name.charAt(0)}

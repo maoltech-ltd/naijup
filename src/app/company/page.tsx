@@ -101,7 +101,7 @@ export default async function CompanyDirectoryPage({
               <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
                 {company.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={company.logo_url} alt={company.name} className="h-full w-full object-contain p-1.5" />
+                  <img src={company.logo_url} alt={company.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />
                 ) : (
                   <span className="text-lg font-bold text-gray-400">{company.name.charAt(0)}</span>
                 )}

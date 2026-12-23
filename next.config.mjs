@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // One codebase, two hosts: Vercel sets VERCEL=1 at build time, anything else is
+  // the Cloudflare (OpenNext) build. Used by the admin hosting panel.
+  env: {
+    NEXT_PUBLIC_HOSTING: process.env.VERCEL ? 'vercel' : 'cloudflare',
+  },
   compress: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
@@ -11,7 +16,9 @@ const nextConfig = {
     // px, and dropping the 1920/2048 rungs avoids multi-hundred-KB downloads on
     // large/retina screens. 480 gives small phones and half-width cards a closer fit.
     deviceSizes: [480, 640, 750, 828, 1080, 1280, 1600],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Nothing is rendered below 64px wide at 1x, and every extra rung is repeated
+    // in the srcset of every image, so the tiny ones only added HTML weight.
+    imageSizes: [64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
