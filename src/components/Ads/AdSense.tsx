@@ -9,11 +9,14 @@ const AD_FREE_CLASS = "naijup-ad-free";
 const AD_FREE_KEY = "naijup:ad-free";
 
 /**
- * The AdSense tag is in the server HTML (app/layout.tsx), and an inline script
- * there pauses ad requests for logged-in readers before it loads. This decides
- * once the user has rehydrated: Premium readers stay paused (and the
- * `naijup-ad-free` class hides any unit already placed); everyone else is
- * resumed. Logged-out visitors are never paused.
+ * The AdSense tag is in the server HTML (app/layout.tsx) and serves ads to
+ * everyone straight away. Only a reader already known to be Premium (flag
+ * saved here on an earlier visit) is paused before the tag loads.
+ *
+ * Once the user has rehydrated, this checks Premium status: Premium readers
+ * (paid subscribers, staff and superusers, per the API's `is_premium`) get
+ * ad requests paused and any placed unit hidden by the `naijup-ad-free`
+ * class; everyone else, including when the check fails, keeps ads.
  */
 function setAdFree(adFree: boolean) {
   const w = window as any;

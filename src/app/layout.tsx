@@ -142,11 +142,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
 
         {/* Google AdSense, in the server HTML so ads start right away for
-            everyone. A logged-in reader's ad requests are paused before the
-            tag loads; <AdSense /> resumes them unless the reader is Premium. */}
+            everyone, logged in or not. Only a reader already known to be
+            Premium (flag saved by <AdSense /> on an earlier visit) is paused
+            before the tag loads; <AdSense /> re-checks and corrects it. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var u=JSON.parse(JSON.parse(localStorage.getItem("persist:root")||"{}").user||"{}");if(u.token){(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;if(localStorage.getItem("naijup:ad-free")==="1")document.documentElement.classList.add("naijup-ad-free")}}catch(e){}`,
+            __html: `try{var u=JSON.parse(JSON.parse(localStorage.getItem("persist:root")||"{}").user||"{}");if(u.token&&localStorage.getItem("naijup:ad-free")==="1"){(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;document.documentElement.classList.add("naijup-ad-free")}}catch(e){}`,
           }}
         />
         <script

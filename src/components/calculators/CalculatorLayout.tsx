@@ -23,7 +23,7 @@ const CalculatorLayout = ({ slug, title, description, badge, children }: Calcula
         <span className="text-dark dark:text-light">{title}</span>
       </nav>
 
-      <section className="ads-below-here no-auto-ads rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-dark dark:text-light sm:text-2xl">{title}</h1>

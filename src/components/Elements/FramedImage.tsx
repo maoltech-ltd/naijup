@@ -44,6 +44,8 @@ export default function FramedImage({
           alt=""
           aria-hidden
           loading={priority ? "eager" : "lazy"}
+          // Decorative: "low" also stops React preloading it ahead of the cover.
+          fetchPriority="low"
           decoding="async"
           className="absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-70 blur-md"
         />
