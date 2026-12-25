@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -34,7 +35,7 @@ export type ForumTopicDetail = {
 
 async function getTopic(slug: string): Promise<ForumTopicDetail | null> {
   try {
-    const res = await fetch(`${apiBaseUrl}v1/forum/topics/${slug}/`, {
+    const res = await apiFetch(`${apiBaseUrl}v1/forum/topics/${slug}/`, {
       cache: "no-store",
     });
     if (!res.ok) return null;

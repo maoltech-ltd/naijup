@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -42,7 +43,7 @@ type AuthorProfile = {
 };
 
 async function getAuthor(slug: string): Promise<AuthorProfile | null> {
-  const res = await fetch(`${apiBaseUrl}v1/user/${slug}/`, {
+  const res = await apiFetch(`${apiBaseUrl}v1/user/${slug}/`, {
     next: { revalidate },
   });
   // Other failures throw, so an API hiccup is never served as 404 + noindex.

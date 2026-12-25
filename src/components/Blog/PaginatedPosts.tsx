@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import Link from "next/link"
 import { Eye } from "lucide-react"
 import BlogLayoutThree from "./BlogLayoutThree"
@@ -33,7 +34,7 @@ export function toPage(data: any, page: number): { results: any[]; count: number
  */
 export async function fetchPostPage(path: string, page: number) {
   const sep = path.includes("?") ? "&" : "?"
-  const res = await fetch(`${apiBaseUrl}${path}${sep}page=${page}&page_size=${POSTS_PER_PAGE}`, {
+  const res = await apiFetch(`${apiBaseUrl}${path}${sep}page=${page}&page_size=${POSTS_PER_PAGE}`, {
     next: { revalidate: 300 },
   })
   if (res.status === 404) return null

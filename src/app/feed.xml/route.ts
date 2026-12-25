@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import siteMetadata from "@/src/utils/sitemetadata";
 
 export const revalidate = 1800;
@@ -43,7 +44,7 @@ function getImage(post: FeedPost) {
 
 async function getPosts() {
   try {
-    const response = await fetch(`${apiBaseUrl}v1/blog/latest-posts/?page_size=50`, {
+    const response = await apiFetch(`${apiBaseUrl}v1/blog/latest-posts/?page_size=50`, {
       next: { revalidate },
     });
 

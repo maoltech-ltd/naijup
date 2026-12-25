@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -22,7 +23,7 @@ async function getCompanies(sector?: string) {
     const path = sector
       ? `v1/company/?sector=${encodeURIComponent(sector)}&page_size=100`
       : "v1/company/?page_size=100";
-    const res = await fetch(`${apiBaseUrl}${path}`, { next: { revalidate } });
+    const res = await apiFetch(`${apiBaseUrl}${path}`, { next: { revalidate } });
     if (!res.ok) return [];
     const data = await res.json();
     return data?.results ?? [];

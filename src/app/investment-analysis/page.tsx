@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -35,7 +36,7 @@ async function getAnalysisPosts(rating?: string) {
     const path = rating
       ? `v1/blog/analysis/?rating=${encodeURIComponent(rating)}&page_size=20`
       : "v1/blog/analysis/?page_size=20";
-    const res = await fetch(`${apiBaseUrl}${path}`, { next: { revalidate } });
+    const res = await apiFetch(`${apiBaseUrl}${path}`, { next: { revalidate } });
     if (!res.ok) return [];
     const data = await res.json();
     return data?.results ?? [];

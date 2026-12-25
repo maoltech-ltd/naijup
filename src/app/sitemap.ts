@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import type { MetadataRoute } from "next";
 import siteMetadata from "@/src/utils/sitemetadata";
 import { categories as defaultCategories } from "@/src/utils/props";
@@ -16,7 +17,7 @@ const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/ap
 
 async function fetchJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${apiBaseUrl}${path}`, {
+    const res = await apiFetch(`${apiBaseUrl}${path}`, {
       next: { revalidate },
     });
 

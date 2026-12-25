@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -24,7 +25,7 @@ type Holding = {
 
 async function getPortfolio(): Promise<Holding[]> {
   try {
-    const res = await fetch(`${apiBaseUrl}v1/market/portfolio/`, { next: { revalidate } });
+    const res = await apiFetch(`${apiBaseUrl}v1/market/portfolio/`, { next: { revalidate } });
     if (!res.ok) return [];
     return await res.json();
   } catch (error) {

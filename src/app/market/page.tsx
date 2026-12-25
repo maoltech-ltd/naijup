@@ -3,6 +3,11 @@ import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import siteMetadata from "@/src/utils/sitemetadata";
 import MarketCoverSection from "@/src/components/markets/MarketCoverSection";
+import CountryStockGrowth from "@/src/components/markets/CountryStockGrowth";
+import NgxPrices from "@/src/components/markets/NgxPrices";
+import WorldStocks from "@/src/components/markets/WorldStocks";
+
+export const revalidate = 1800;
 
 const CurrencyCalculator = dynamic(() => import("@/src/components/markets/CurrencyCalculator"));
 const CurrencyFX = dynamic(() => import("@/src/components/markets/CurrencyFX"));
@@ -122,6 +127,7 @@ const Market = () => {
             ["NGX", "#ngx"],
             ["Economy", "#economy"],
             ["Equities", "#equities"],
+            ["World", "#world"],
             ["Bonds", "#bonds"],
             ["ETFs", "#etfs"],
           ].map(([label, href]) => (
@@ -153,8 +159,14 @@ const Market = () => {
           <NBSIndicators />
         </div>
 
-        <div id="equities" className="scroll-mt-28">
+        <div id="equities" className="scroll-mt-28 space-y-8">
           <MarketEquity />
+          <NgxPrices />
+        </div>
+
+        <div id="world" className="grid scroll-mt-28 gap-8 lg:grid-cols-2">
+          <CountryStockGrowth />
+          <WorldStocks />
         </div>
 
         <div className="grid gap-8 lg:grid-cols-2">

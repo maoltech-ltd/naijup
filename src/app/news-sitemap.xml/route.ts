@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import siteMetadata from "@/src/utils/sitemetadata";
 
 // Google News sitemap: only articles from the last 48 hours, per Google's
@@ -27,7 +28,7 @@ function escapeXml(value?: string | null) {
 
 async function getRecentPosts(): Promise<NewsPost[]> {
   try {
-    const res = await fetch(`${apiBaseUrl}v1/blog/latest-posts/?page_size=100`, {
+    const res = await apiFetch(`${apiBaseUrl}v1/blog/latest-posts/?page_size=100`, {
       next: { revalidate },
     });
     if (!res.ok) return [];

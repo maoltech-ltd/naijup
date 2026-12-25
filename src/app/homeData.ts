@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import { categories } from "../utils/props"
 
 export const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/"
@@ -17,7 +18,7 @@ export const homepageCategories = categories
 
 export async function fetchPosts() {
     try {
-        const res = await fetch(`${apiBaseUrl}v1/blog/latest-posts/?page_size=10`, {
+        const res = await apiFetch(`${apiBaseUrl}v1/blog/latest-posts/?page_size=10`, {
             next: { revalidate: 60 },
         })
         if (!res.ok) throw new Error(`Failed to fetch blog: ${res.status}`)
@@ -36,7 +37,7 @@ export async function fetchPosts() {
 
 export async function fetchMostReadPosts() {
     try {
-        const res = await fetch(`${apiBaseUrl}v1/blog/most-read/?days=90&page_size=6`, {
+        const res = await apiFetch(`${apiBaseUrl}v1/blog/most-read/?days=90&page_size=6`, {
             next: { revalidate: 3600 },
         })
         if (!res.ok) return []
@@ -51,7 +52,7 @@ export async function fetchMostReadPosts() {
 
 export async function fetchCategoryPosts(category: string) {
     try {
-        const res = await fetch(`${apiBaseUrl}v1/blog/latest-posts/category/${category}/?page_size=3`, {
+        const res = await apiFetch(`${apiBaseUrl}v1/blog/latest-posts/category/${category}/?page_size=3`, {
             next: { revalidate: 300 },
         })
         if (!res.ok) return []

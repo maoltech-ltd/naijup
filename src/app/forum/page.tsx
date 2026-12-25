@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -34,7 +35,7 @@ async function getTopics(category?: string) {
     const path = category
       ? `v1/forum/topics/?category=${encodeURIComponent(category)}&page_size=30`
       : "v1/forum/topics/?page_size=30";
-    const res = await fetch(`${apiBaseUrl}${path}`, { next: { revalidate } });
+    const res = await apiFetch(`${apiBaseUrl}${path}`, { next: { revalidate } });
     if (!res.ok) return [];
     const data = await res.json();
     return data?.results ?? [];

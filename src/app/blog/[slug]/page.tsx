@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -20,7 +21,7 @@ const PREBUILT_POSTS = 50;
 // pre-builds nothing.
 export async function generateStaticParams() {
   try {
-    const res = await fetch(
+    const res = await apiFetch(
       `${process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/api/"}v1/blog/latest-posts/?page_size=${PREBUILT_POSTS}`,
       { next: { revalidate } }
     );
@@ -77,7 +78,7 @@ const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/ap
 // answering 404 + noindex during an API hiccup tells Google to drop the article,
 // while an error is retried and leaves the cached copy in place.
 async function getBlog(slug: string): Promise<BlogPost | null> {
-  const res = await fetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/`, {
+  const res = await apiFetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/`, {
     next: { revalidate },
   });
 
@@ -99,7 +100,7 @@ function listResults(data: any): any[] {
 async function getRelatedPosts(slug: string, category?: string) {
   let posts: any[] = [];
   try {
-    const res = await fetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/related/`, {
+    const res = await apiFetch(`${apiBaseUrl}v1/blog/post/slug/${slug}/related/`, {
       next: { revalidate: 300 },
     });
     if (res.ok) posts = listResults(await res.json());
@@ -109,7 +110,7 @@ async function getRelatedPosts(slug: string, category?: string) {
 
   if (posts.length < 4 && category) {
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `${apiBaseUrl}v1/blog/latest-posts/category/${encodeURIComponent(category)}/?page_size=8`,
         { next: { revalidate: 300 } }
       );
@@ -129,7 +130,7 @@ async function getAuthorProfile(authorId?: string): Promise<AuthorProfile | null
   if (!authorId) return null;
 
   try {
-    const res = await fetch(`${apiBaseUrl}v1/user/id/${authorId}/`, {
+    const res = await apiFetch(`${apiBaseUrl}v1/user/id/${authorId}/`, {
       next: { revalidate: 300 },
     });
 

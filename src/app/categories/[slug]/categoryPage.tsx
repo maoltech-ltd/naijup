@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import siteMetadata from "@/src/utils/sitemetadata";
@@ -46,7 +47,7 @@ export async function fetchCategoryPosts(slug: string, page: number) {
   const path =
     slug === "all" ? "v1/blog/latest-posts/" : `v1/blog/latest-posts/category/${encodeURIComponent(slug)}/`;
 
-  const res = await fetch(`${apiBaseUrl}${path}?page=${page}&page_size=${POSTS_PER_PAGE}`, {
+  const res = await apiFetch(`${apiBaseUrl}${path}?page=${page}&page_size=${POSTS_PER_PAGE}`, {
     next: { revalidate: CATEGORY_REVALIDATE },
   });
 

@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import { NextRequest, NextResponse } from "next/server";
 import os from "node:os";
 
@@ -13,7 +14,7 @@ const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://api.naijup.ng/ap
 async function verifyMasterAuthor(token: string) {
   const started = Date.now();
   try {
-    const res = await fetch(`${apiBaseUrl}v1/admin/author/super/overview/`, {
+    const res = await apiFetch(`${apiBaseUrl}v1/admin/author/super/overview/`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });

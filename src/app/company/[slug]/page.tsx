@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/utils/apiFetch";
 import { toJsonLd } from "@/src/utils/sanitizeHtml";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -59,7 +60,7 @@ export type Company = {
 };
 
 async function getCompany(slug: string): Promise<Company | null> {
-  const res = await fetch(`${apiBaseUrl}v1/company/${slug}/`, {
+  const res = await apiFetch(`${apiBaseUrl}v1/company/${slug}/`, {
     next: { revalidate },
   });
 
@@ -157,7 +158,7 @@ function CompanyStructuredData({ company, slug }: { company: Company; slug: stri
 async function getRelatedAnalysis(tickerSymbol?: string) {
   if (!tickerSymbol) return [];
   try {
-    const res = await fetch(
+    const res = await apiFetch(
       `${apiBaseUrl}v1/blog/analysis/?ticker=${encodeURIComponent(tickerSymbol)}&page_size=4`,
       { next: { revalidate } }
     );
